@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0d0b09">
+<title>반가사유 · 알림 99+</title>
+<style>
+  :root {
+    --bg: #0d0b09; --card: #1a1612; --line: #3a3026; --gold: #d8b46a; --gold2: #f2d9a0;
+    --text: #efe6d8; --dim: #9a8c78; --red: #ff4d4f; --calm: #8fbf9f; --warn: #ffb347;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; }
+  body { min-height: 100dvh; display: flex; flex-direction: column; padding: 20px 16px 28px; gap: 18px; }
+  header { text-align: center; }
+  .eyebrow { font-size: 11px; letter-spacing: .3em; color: var(--dim); }
+  h1 { margin: 6px 0 2px; font-size: 22px; font-weight: 700; color: var(--gold2); letter-spacing: -.01em; }
+  h1 b { display: inline-block; background: var(--red); color: #fff; font-size: 12px; padding: 2px 7px;
+    border-radius: 999px; vertical-align: 4px; margin-left: 4px; }
+  .sub { font-size: 13px; color: var(--dim); line-height: 1.5; }
+
+  .status { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+  .status-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--dim); }
+  .stage { font-size: 16px; font-weight: 700; color: var(--calm); transition: color .4s; }
+  .gauge { margin-top: 10px; height: 10px; border-radius: 999px; background: #2a231c; overflow: hidden; }
+  .gauge i { display: block; height: 100%; width: 0%; border-radius: 999px;
+    background: linear-gradient(90deg, var(--calm), var(--warn) 55%, var(--red)); transition: width .35s ease; }
+  .count { margin-top: 8px; font-size: 12px; color: var(--dim); text-align: right; }
+
+  .label { font-size: 13px; color: var(--dim); margin: 0 2px 8px; }
+  .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .chip { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 14px;
+    padding: 14px 10px; font-size: 15px; font-weight: 600; text-align: center; cursor: pointer;
+    transition: transform .08s, border-color .2s, background .2s; font-family: inherit; }
+  .chip:active { transform: scale(.96); border-color: var(--gold); background: #2a2118; }
+  .chip.wide { grid-column: span 2; }
+
+  form { display: flex; gap: 8px; }
+  input { flex: 1; min-width: 0; background: var(--card); border: 1px solid var(--line); color: var(--text);
+    border-radius: 14px; padding: 14px; font-size: 16px; font-family: inherit; outline: none; }
+  input:focus { border-color: var(--gold); }
+  button.send { border: 0; background: var(--gold); color: #1a1208; font-weight: 800; font-size: 15px;
+    border-radius: 14px; padding: 0 18px; font-family: inherit; }
+  button.send:active { transform: scale(.96); }
+  .hint { font-size: 11px; color: var(--dim); margin: 6px 2px 0; display: flex; justify-content: space-between; }
+
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 30px); opacity: 0;
+    background: #2a2118; border: 1px solid var(--gold); color: var(--gold2); padding: 10px 16px; border-radius: 999px;
+    font-size: 14px; white-space: nowrap; transition: all .25s; pointer-events: none; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+  body.shake { animation: shake .25s; }
+  @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+  footer { margin-top: auto; text-align: center; font-size: 11px; color: #5d5245; line-height: 1.6; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="eyebrow">PENSIVE · 半跏思惟</div>
+    <h1>반가사유 <b>99+</b></h1>
+    <div class="sub">천사백 년 동안 고요했던 보살님께<br>당신의 잡념을 보내 보세요.</div>
+  </header>
+
+  <section class="status" aria-live="polite">
+    <div class="status-row"><span>보살님 상태</span><span class="stage" id="stage">평온</span></div>
+    <div class="gauge"><i id="bar"></i></div>
+    <div class="count" id="count">받은 알림 0개</div>
+  </section>
+
+  <section>
+    <div class="label">눌러서 바로 보내기</div>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <section>
+    <div class="label">직접 쓰기</div>
+    <form id="f" autocomplete="off">
+      <input id="t" maxlength="30" placeholder="지금 머릿속에 떠다니는 것" enterkeyhint="send">
+      <button class="send" type="submit">보내기</button>
+    </form>
+    <div class="hint"><span>익명으로 전송돼요</span><span id="len">0/30</span></div>
+  </section>
+
+  <footer>국보 금동미륵보살반가사유상 · 미디어아트 과제 전시</footer>
+  <div class="toast" id="toast"></div>
+
+<script>
+  const PRESETS = ['과제 마감 10분 전', '읽씹 당함', '내일 1교시', '통장 잔고 0원', '카톡 99+',
+                   '교수님 메일 도착', '팀플 단톡 폭주', '알바 대타 구함', '아직 아무것도 안 함', '부모님 부재중 3통'];
+  const STAGE = [['평온', '#8fbf9f'], ['동요', '#ffb347'], ['번뇌 폭발', '#ff4d4f'], ['다시 평온…', '#d8b46a']];
+  const REPLY = ['보냈어요. 보살님 아직 웃고 계세요', '전달 완료. 미소가 살짝 굳었어요', '꽂혔어요. 보살님 흔들려요',
+                 '폭발 직전이에요', '보살님이 한숨 쉬는 중이에요'];
+  const chips = document.getElementById('chips');
+  PRESETS.forEach((p, i) => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (i === PRESETS.length - 1 && PRESETS.length % 2 ? ' wide' : '');
+    b.textContent = p; b.type = 'button';
+    b.onclick = () => send(p, 1);
+    chips.appendChild(b);
+  });
+
+  // ---- 연결 방식: GitHub Pages(https)에서 열리면 인터넷 중계(ntfy), 노트북에서 직접 열리면 로컬 ----
+  const TOPIC = 'pensive99-5ccf35a69c19';
+  const RELAY = location.protocol === 'https:';
+  let CID = '';
+  try { CID = localStorage.getItem('pv_cid') || ''; } catch (e) {}
+  if (!CID) { CID = Math.random().toString(36).slice(2, 10); try { localStorage.setItem('pv_cid', CID); } catch (e) {} }
+
+  let last = 0, stageNow = 0, lastState = { stress: 0, stage: 0, count: 0 };
+  const toastEl = document.getElementById('toast');
+  function toast(msg) {
+    toastEl.textContent = msg; toastEl.classList.add('on');
+    clearTimeout(toast.h); toast.h = setTimeout(() => toastEl.classList.remove('on'), 1500);
+  }
+  function feedback(stress) {
+    toast(REPLY[Math.min(REPLY.length - 2, Math.floor(stress / 25))]);
+    if (navigator.vibrate) navigator.vibrate(40);
+    document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake');
+  }
+  async function send(text, preset) {
+    text = (text || '').trim();
+    if (!text) return;
+    const now = Date.now();
+    if (now - last < 900) { toast('숨 한 번 쉬고 보내 주세요'); return; }
+    last = now;
+    try {
+      if (RELAY) {
+        const r = await fetch('https://ntfy.sh/' + TOPIC, { method: 'POST',
+          body: JSON.stringify({ text, preset: preset ? 1 : 0, c: CID }) });
+        if (r.status === 429) { toast('사람이 많아요. 잠시 후 다시 보내 주세요'); return; }
+        if (!r.ok) throw new Error(r.status);
+        feedback(Math.min(100, lastState.stress + 12));
+      } else {
+        const r = await fetch('/send', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ text, preset: preset ? 1 : 0 }) });
+        const j = await r.json();
+        if (!j.ok) { toast(j.msg || '잠시 후 다시 보내 주세요'); return; }
+        render(j); feedback(j.stress);
+      }
+    } catch (e) { toast(RELAY ? '인터넷 연결을 확인해 주세요' : '연결이 끊겼어요. 같은 와이파이인지 확인해 주세요'); }
+  }
+  function render(j) {
+    lastState = j;
+    document.getElementById('bar').style.width = Math.round(j.stress) + '%';
+    const s = STAGE[j.stage] || STAGE[0];
+    const el = document.getElementById('stage'); el.textContent = s[0]; el.style.color = s[1];
+    document.getElementById('count').textContent = '받은 알림 ' + (j.count > 99 ? '99+' : j.count) + '개';
+    stageNow = j.stage;
+  }
+  document.getElementById('f').onsubmit = e => {
+    e.preventDefault(); const t = document.getElementById('t');
+    send(t.value, 0); t.value = ''; document.getElementById('len').textContent = '0/30';
+  };
+  document.getElementById('t').oninput = e => document.getElementById('len').textContent = e.target.value.length + '/30';
+  function listen() {
+    if (RELAY) {
+      // 작품 상태를 실시간으로 받음 (노트북이 보내는 상태 채널)
+      const es = new EventSource('https://ntfy.sh/' + TOPIC + '-s/sse?since=latest');
+      es.onmessage = e => { try { render(JSON.parse(JSON.parse(e.data).message)); } catch (err) {} };
+      es.onerror = () => { es.close(); setTimeout(listen, 4000); };
+    } else {
+      (async function poll() {
+        try { const r = await fetch('/state', { cache: 'no-store' }); render(await r.json()); } catch (e) {}
+        setTimeout(poll, 1000);
+      })();
+    }
+  }
+  listen();
+</script>
+</body>
+</html>
