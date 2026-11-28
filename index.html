@@ -2,171 +2,524 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#0d0b09">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#060504">
 <title>반가사유 · 알림 99+</title>
 <style>
-  :root {
-    --bg: #0d0b09; --card: #1a1612; --line: #3a3026; --gold: #d8b46a; --gold2: #f2d9a0;
-    --text: #efe6d8; --dim: #9a8c78; --red: #ff4d4f; --calm: #8fbf9f; --warn: #ffb347;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; background: var(--bg); color: var(--text);
-    font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; }
-  body { min-height: 100dvh; display: flex; flex-direction: column; padding: 20px 16px 28px; gap: 18px; }
-  header { text-align: center; }
-  .eyebrow { font-size: 11px; letter-spacing: .3em; color: var(--dim); }
-  h1 { margin: 6px 0 2px; font-size: 22px; font-weight: 700; color: var(--gold2); letter-spacing: -.01em; }
-  h1 b { display: inline-block; background: var(--red); color: #fff; font-size: 12px; padding: 2px 7px;
-    border-radius: 999px; vertical-align: 4px; margin-left: 4px; }
-  .sub { font-size: 13px; color: var(--dim); line-height: 1.5; }
+  :root { --bg:#060504; --gold:#d8b46a; --gold2:#f2d9a0; --text:#efe6d8; --dim:#9a8c78; --line:rgba(216,180,106,.22);
+          --glass:rgba(22,18,14,.72); --red:#ff4d4f; --calm:#8fbf9f; --warn:#ffb347; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--text); overflow:hidden;
+    font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif; }
+  #c { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; }
 
-  .status { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
-  .status-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--dim); }
-  .stage { font-size: 16px; font-weight: 700; color: var(--calm); transition: color .4s; }
-  .gauge { margin-top: 10px; height: 10px; border-radius: 999px; background: #2a231c; overflow: hidden; }
-  .gauge i { display: block; height: 100%; width: 0%; border-radius: 999px;
-    background: linear-gradient(90deg, var(--calm), var(--warn) 55%, var(--red)); transition: width .35s ease; }
-  .count { margin-top: 8px; font-size: 12px; color: var(--dim); text-align: right; }
+  .top { position:fixed; left:0; right:0; top:0; padding:calc(env(safe-area-inset-top) + 12px) 16px 10px;
+    display:flex; justify-content:space-between; align-items:flex-start; pointer-events:none;
+    background:linear-gradient(rgba(6,5,4,.85), rgba(6,5,4,0)); }
+  .title { font-size:13px; line-height:1.35; color:var(--gold2); letter-spacing:.01em; }
+  .title small { display:block; font-size:10px; color:var(--dim); letter-spacing:.12em; }
+  .right { display:flex; gap:8px; align-items:center; pointer-events:auto; }
+  .pill { font-size:12px; font-weight:700; padding:5px 10px; border-radius:999px; border:1px solid var(--line);
+    background:var(--glass); color:var(--calm); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); transition:color .4s; }
+  .pill b { color:var(--dim); font-weight:500; margin-left:6px; }
+  .snd { width:34px; height:30px; border-radius:999px; border:1px solid var(--line); background:var(--glass); color:var(--gold2);
+    font-size:14px; display:grid; place-items:center; }
 
-  .label { font-size: 13px; color: var(--dim); margin: 0 2px 8px; }
-  .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .chip { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 14px;
-    padding: 14px 10px; font-size: 15px; font-weight: 600; text-align: center; cursor: pointer;
-    transition: transform .08s, border-color .2s, background .2s; font-family: inherit; }
-  .chip:active { transform: scale(.96); border-color: var(--gold); background: #2a2118; }
-  .chip.wide { grid-column: span 2; }
+  .bottom { position:fixed; left:0; right:0; bottom:0; padding:28px 0 calc(env(safe-area-inset-bottom) + 12px);
+    background:linear-gradient(rgba(6,5,4,0), rgba(6,5,4,.92) 38%); }
+  .chips { display:flex; gap:8px; overflow-x:auto; padding:0 16px 10px; scrollbar-width:none; }
+  .chips::-webkit-scrollbar { display:none; }
+  .chip { flex:0 0 auto; border:1px solid var(--line); background:var(--glass); color:var(--text); border-radius:999px;
+    padding:9px 13px; font-size:14px; font-family:inherit; white-space:nowrap; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+  .chip:active { transform:scale(.95); border-color:var(--gold); }
+  form { display:flex; gap:8px; padding:0 16px; }
+  input { flex:1; min-width:0; border:1px solid var(--line); background:var(--glass); color:var(--text); border-radius:999px;
+    padding:12px 16px; font-size:16px; font-family:inherit; outline:none; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+  input:focus { border-color:var(--gold); }
+  .send { border:0; background:var(--gold); color:#1a1208; font-weight:800; font-size:15px; border-radius:999px; padding:0 18px; font-family:inherit; }
+  .send:active { transform:scale(.95); }
 
-  form { display: flex; gap: 8px; }
-  input { flex: 1; min-width: 0; background: var(--card); border: 1px solid var(--line); color: var(--text);
-    border-radius: 14px; padding: 14px; font-size: 16px; font-family: inherit; outline: none; }
-  input:focus { border-color: var(--gold); }
-  button.send { border: 0; background: var(--gold); color: #1a1208; font-weight: 800; font-size: 15px;
-    border-radius: 14px; padding: 0 18px; font-family: inherit; }
-  button.send:active { transform: scale(.96); }
-  .hint { font-size: 11px; color: var(--dim); margin: 6px 2px 0; display: flex; justify-content: space-between; }
+  .readcap { position:fixed; left:0; right:0; top:44%; text-align:center; pointer-events:none; opacity:0; transition:opacity 1.2s;
+    font-family:"Nanum Myeongjo","AppleMyungjo","Noto Serif KR",serif; font-size:20px; letter-spacing:.12em; color:#e8cf9a; }
+  .toast { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 130px); transform:translate(-50%,16px); opacity:0;
+    background:var(--glass); border:1px solid var(--gold); color:var(--gold2); padding:8px 14px; border-radius:999px; font-size:13px;
+    white-space:nowrap; transition:all .25s; pointer-events:none; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+  .toast.on { opacity:1; transform:translate(-50%,0); }
 
-  .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 30px); opacity: 0;
-    background: #2a2118; border: 1px solid var(--gold); color: var(--gold2); padding: 10px 16px; border-radius: 999px;
-    font-size: 14px; white-space: nowrap; transition: all .25s; pointer-events: none; }
-  .toast.on { opacity: 1; transform: translate(-50%, 0); }
-  body.shake { animation: shake .25s; }
-  @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
-  footer { margin-top: auto; text-align: center; font-size: 11px; color: #5d5245; line-height: 1.6; }
+  .gate { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+    background:radial-gradient(ellipse at 50% 40%, #1d150d, #060504 70%); z-index:10; padding:24px; text-align:center; transition:opacity .8s; }
+  .gate h1 { margin:0; font-size:26px; color:var(--gold2); font-weight:700; }
+  .gate h1 b { background:var(--red); color:#fff; font-size:13px; padding:2px 8px; border-radius:999px; vertical-align:5px; margin-left:4px; }
+  .gate p { margin:0; color:var(--dim); font-size:14px; line-height:1.6; }
+  .gate .bar { width:180px; height:3px; border-radius:3px; background:#2a231c; overflow:hidden; margin-top:6px; }
+  .gate .bar i { display:block; height:100%; width:0; background:var(--gold); transition:width .2s; }
+  .gate button { margin-top:8px; border:0; border-radius:999px; padding:13px 26px; font-size:16px; font-weight:800; font-family:inherit;
+    background:var(--gold); color:#1a1208; opacity:.35; }
+  .gate button.ready { opacity:1; }
+  .gate .quiet { background:none; color:var(--dim); font-weight:500; font-size:13px; padding:4px; margin:0; }
+  .gate .credit { position:absolute; bottom:calc(env(safe-area-inset-bottom) + 14px); left:16px; right:16px; font-size:10px; line-height:1.5; color:#6d6050; }
 </style>
+<script type="importmap">
+{ "imports": {
+  "three": "./lib/three.module.js",
+  "three/addons/": "./lib/addons/"
+} }
+</script>
 </head>
 <body>
-  <header>
-    <div class="eyebrow">PENSIVE · 半跏思惟</div>
-    <h1>반가사유 <b>99+</b></h1>
-    <div class="sub">천사백 년 동안 고요했던 보살님께<br>당신의 잡념을 보내 보세요.</div>
-  </header>
+<canvas id="c"></canvas>
 
-  <section class="status" aria-live="polite">
-    <div class="status-row"><span>보살님 상태</span><span class="stage" id="stage">평온</span></div>
-    <div class="gauge"><i id="bar"></i></div>
-    <div class="count" id="count">받은 알림 0개</div>
-  </section>
+<div class="top">
+  <div class="title">반가사유: 알림 99+<small>PENSIVE · 半跏思惟</small></div>
+  <div class="right">
+    <div class="pill" id="pill">평온<b id="cnt">0</b></div>
+    <button class="snd" id="snd" aria-label="소리">♪</button>
+  </div>
+</div>
 
-  <section>
-    <div class="label">눌러서 바로 보내기</div>
-    <div class="chips" id="chips"></div>
-  </section>
+<div class="readcap" id="readcap">다시,&nbsp; 사유 중</div>
+<div class="toast" id="toast"></div>
 
-  <section>
-    <div class="label">직접 쓰기</div>
-    <form id="f" autocomplete="off">
-      <input id="t" maxlength="30" placeholder="지금 머릿속에 떠다니는 것" enterkeyhint="send">
-      <button class="send" type="submit">보내기</button>
-    </form>
-    <div class="hint"><span>익명으로 전송돼요</span><span id="len">0/30</span></div>
-  </section>
+<div class="bottom">
+  <div class="chips" id="chips"></div>
+  <form id="f" autocomplete="off">
+    <input id="t" maxlength="30" placeholder="잡념을 보내 보세요" enterkeyhint="send">
+    <button class="send" type="submit">보내기</button>
+  </form>
+</div>
 
-  <footer>국보 금동미륵보살반가사유상 · 미디어아트 과제 전시</footer>
-  <div class="toast" id="toast"></div>
+<div class="gate" id="gate">
+  <h1>반가사유 <b>99+</b></h1>
+  <p>천사백 년 동안 고요했던 두 보살님께<br>당신의 잡념을 보내 보세요.<br>여기 있는 모두의 화면이 함께 흔들려요.</p>
+  <div class="bar"><i id="load"></i></div>
+  <button id="enter">소리와 함께 들어가기</button>
+  <button class="quiet" id="enterQuiet">소리 없이 보기</button>
+  <div class="credit">이 작품은 국립중앙박물관이 공공누리 제1유형(출처표시)으로 개방한<br>금동 반가사유상 3D 데이터를 이용했습니다. (웹용으로 용량을 줄여 사용)</div>
+</div>
 
-<script>
-  const PRESETS = ['과제 마감 10분 전', '읽씹 당함', '내일 1교시', '통장 잔고 0원', '카톡 99+',
-                   '교수님 메일 도착', '팀플 단톡 폭주', '알바 대타 구함', '아직 아무것도 안 함', '부모님 부재중 3통'];
-  const STAGE = [['평온', '#8fbf9f'], ['동요', '#ffb347'], ['번뇌 폭발', '#ff4d4f'], ['다시 평온…', '#d8b46a']];
-  const REPLY = ['보냈어요. 보살님 아직 웃고 계세요', '전달 완료. 미소가 살짝 굳었어요', '꽂혔어요. 보살님 흔들려요',
-                 '폭발 직전이에요', '보살님이 한숨 쉬는 중이에요'];
-  const chips = document.getElementById('chips');
-  PRESETS.forEach((p, i) => {
-    const b = document.createElement('button');
-    b.className = 'chip' + (i === PRESETS.length - 1 && PRESETS.length % 2 ? ' wide' : '');
-    b.textContent = p; b.type = 'button';
-    b.onclick = () => send(p, 1);
-    chips.appendChild(b);
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const TOPIC = 'pensive99-5ccf35a69c19';
+const PRESETS = ['과제 마감 10분 전','읽씹 당함','내일 1교시','통장 잔고 0원','카톡 99+','교수님 메일 도착',
+                 '팀플 단톡 폭주','알바 대타 구함','아직 아무것도 안 함','부모님 부재중 3통'];
+const HEADS = ['메시지 · 지금','알림 · 방금','단톡방 · 지금','DM · 1분 전','캘린더 · 지금','메일 · 방금','은행 · 지금'];
+const BAD = ['시발','씨발','ㅅㅂ','ㅆㅂ','시바','씨바','병신','ㅂㅅ','좆','존나','ㅈㄴ','개새','새끼','미친놈','미친년','꺼져','닥쳐','지랄','ㅈㄹ','엿먹','fuck','shit','bitch'];
+const STAGES = [['평온','#8fbf9f'],['동요','#ffb347'],['번뇌 폭발','#ff4d4f'],['다시 평온…','#d8b46a']];
+
+// ---------------- 상태 (TD 의 core 와 같은 규칙) ----------------
+const S = { stress:0, shown:0, count:0, idle:99, recover:0, burst:0, armed:true, rot:0, t:0, readcap:0, drag:0 };
+const ADD = 12, RECOVER_AFTER = 6, RECOVER_TIME = 4.5, BURST_AT = 96;
+const sm = (a,b,x) => { const t = Math.min(Math.max((x-a)/(b-a),0),1); return t*t*(3-2*t); };
+const lerp = (a,b,t) => a+(b-a)*t;
+const stageOf = s => S.recover > 0 ? 3 : s < 30 ? 0 : s < 70 ? 1 : 2;
+
+// ---------------- 렌더러 ----------------
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 50);
+const BASE_CAM = new THREE.Vector3(0, 0.1, 6.2);
+camera.position.copy(BASE_CAM);
+
+const hemi = new THREE.HemisphereLight(0x4d4234, 0x0d0a08, 0.8); scene.add(hemi);
+const key = new THREE.PointLight(0xffc477, 40, 0, 2); key.position.set(-3, 3, 3.5); scene.add(key);
+const fill = new THREE.PointLight(0x99b3ff, 8, 0, 2); fill.position.set(3.5, 0.5, 2.5); scene.add(fill);
+const rim = new THREE.PointLight(0xffc080, 22, 0, 2); rim.position.set(0.5, 2.5, -4); scene.add(rim);
+
+// ---------------- 반가사유상 변형 셰이더 (TD fig_vert 와 같은 식) ----------------
+const DEFORM = /* glsl */`
+uniform vec4 uD; uniform vec4 uM; varying float vHurt;
+float dh1(float n){ return fract(sin(n*127.1)*43758.5453); }
+float dh3(vec3 p){ return fract(sin(dot(p, vec3(12.9898,78.233,37.719)))*43758.5453); }
+float dvn(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+  float a=mix(mix(dh3(i),dh3(i+vec3(1,0,0)),f.x),mix(dh3(i+vec3(0,1,0)),dh3(i+vec3(1,1,0)),f.x),f.y);
+  float b=mix(mix(dh3(i+vec3(0,0,1)),dh3(i+vec3(1,0,1)),f.x),mix(dh3(i+vec3(0,1,1)),dh3(i+vec3(1,1,1)),f.x),f.y);
+  return mix(a,b,f.z); }
+mat3 drx(float a){ float c=cos(a), s=sin(a); return mat3(1,0,0, 0,c,s, 0,-s,c); }
+mat3 dry(float a){ float c=cos(a), s=sin(a); return mat3(c,0,-s, 0,1,0, s,0,c); }
+mat3 drz(float a){ float c=cos(a), s=sin(a); return mat3(c,s,0, -s,c,0, 0,0,1); }
+vec3 deformP(vec3 p, vec3 n, out mat3 Mb, out float hurt){
+  float ch=uD.x, ag=uD.y, t=uD.z, bu=uD.w, H=uM.x, sd=uM.y;
+  float yn = clamp(p.y/H+0.5, 0.0, 1.0);
+  float upper = smoothstep(0.55, 1.0, yn);
+  vec3 tr = vec3(dvn(vec3(t*9.0, sd, 0.0)), dvn(vec3(sd, t*8.0, 1.0)), dvn(vec3(2.0, sd, t*10.0))) - 0.5;
+  p += tr*H*0.006*ag*upper;
+  float y0 = 0.50; float w = smoothstep(y0, 1.0, yn);
+  vec3 piv = vec3(0.0, (y0-0.5)*H, 0.0);
+  float sway = sin(t*0.9+sd*3.0)*0.6 + sin(t*2.3+sd)*0.4;
+  float fold = ch*(0.55+0.15*sin(t*1.7+sd))*w;
+  float tilt = ch*0.32*sway*w;
+  Mb = drz(tilt)*drx(fold);
+  p = piv + Mb*(p-piv);
+  vec3 nn = Mb*n;
+  p.y -= ch*0.07*H*w;
+  float hw = smoothstep(0.80, 0.86, yn);
+  vec3 hc = piv + Mb*(vec3(0.0,(0.88-0.5)*H,0.0)-piv);
+  vec3 q = p-hc;
+  float tw = ch*hw*(0.8*sin(t*2.1+sd) + 0.35*sin(t*5.3));
+  q = dry(tw*clamp(q.y/(0.1*H)+0.5, 0.0, 1.5))*q;
+  q.y *= 1.0 + ch*hw*0.32*sin(t*3.0+sd);
+  q.x *= 1.0 - ch*hw*0.25*sin(t*3.0+sd+1.5);
+  p = hc+q;
+  float melt = dvn(p*(18.0/H) + vec3(0.0, t*1.2, sd));
+  p += nn*H*0.035*ch*hw*(melt-0.35);
+  p.y -= H*0.05*ch*hw*melt*smoothstep(0.0, -0.06*H, q.y);
+  hurt = ch*hw;
+  float drip = dvn(vec3(p.x,0.0,p.z)*(12.0/H) + vec3(sd,0.0,t*0.2));
+  p.y -= H*0.035*ch*drip*yn;
+  float ts = floor(t*mix(5.0,14.0,ch)); float band = floor(yn*28.0);
+  float on = step(1.0-(0.08*ch+0.4*bu), dh1(band*3.7+ts+sd));
+  p.x += on*(dh1(band+ts*1.3)-0.5)*H*(0.06*ch+0.25*bu);
+  p.z += on*(dh1(band*2.1-ts)-0.5)*H*0.08*(ch+bu);
+  return p;
+}
+`;
+function makeFigMaterial(src, H, seed) {
+  const m = new THREE.MeshStandardMaterial({ map: src.map, metalness: 0.35, roughness: 0.45 });
+  if (m.map) m.map.colorSpace = THREE.SRGBColorSpace;
+  m.userData.u = { uD: { value: new THREE.Vector4() }, uM: { value: new THREE.Vector4(H, seed, 0, 0) } };
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, m.userData.u);
+    sh.vertexShader = DEFORM + sh.vertexShader
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+        mat3 _Mb; float _h; deformP(position, objectNormal, _Mb, _h); objectNormal = _Mb*objectNormal;`)
+      .replace('#include <begin_vertex>', `mat3 _Mb2; float _h2;
+        vec3 transformed = deformP(position, normal, _Mb2, _h2); vHurt = _h2;`);
+    sh.fragmentShader = 'varying float vHurt;\n' + sh.fragmentShader
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        totalEmissiveRadiance += vec3(0.6,0.05,0.03)*vHurt*0.7;`);
+  };
+  return m;
+}
+
+// ---------------- 두 상 불러오기 ----------------
+const FIGS = [];      // {group, mat, x, z, dir, ph}
+const K = 2.0 / 0.913;  // TD 와 같은 배율 (83호 높이 = 2)
+const LAYOUT = [ { file:'assets/duk003312.glb', H:0.913, x:-0.42, z:0.35, dir: 1, ph:0, seed:0.3 },
+                 { file:'assets/bon002789.glb', H:0.820, x: 0.48, z:-0.45, dir:-1, ph:2, seed:1.7 } ];
+const loader = new GLTFLoader();
+let loaded = 0;
+const loadBar = document.getElementById('load');
+function progress() { loadBar.style.width = (loaded / LAYOUT.length * 100) + '%'; }
+const ready = Promise.all(LAYOUT.map((L, i) => new Promise((res, rej) => {
+  loader.load(L.file, g => {
+    let mesh; g.scene.traverse(o => { if (o.isMesh && !mesh) mesh = o; });
+    const geo = mesh.geometry; geo.computeBoundingBox();
+    const bb = geo.boundingBox; const c = new THREE.Vector3(); bb.getCenter(c);
+    geo.translate(-c.x, -c.y, -c.z);
+    const mat = makeFigMaterial(mesh.material, L.H, L.seed);
+    const m = new THREE.Mesh(geo, mat);
+    const grp = new THREE.Group(); grp.add(m); grp.scale.setScalar(K);
+    const baseY = -(0.913 - (bb.max.y - bb.min.y)) / 2 * K;       // 받침 바닥 맞춤
+    grp.position.set(L.x, baseY, L.z);
+    scene.add(grp);
+    FIGS.push({ grp, mat, baseY, ...L });
+    loaded++; progress(); res();
+  }, ev => { if (ev.total) loadBar.style.width = ((loaded + ev.loaded / ev.total) / LAYOUT.length * 100) + '%'; }, rej);
+})));
+
+// ---------------- 알림 카드 ----------------
+const CARD_N = 16, CARDS = [];
+function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+for (let i = 0; i < CARD_N; i++) {
+  const cv = document.createElement('canvas'); cv.width = 640; cv.height = 168;
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0 });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(640/168*0.22, 0.22), mat);
+  mesh.visible = false; scene.add(mesh);
+  CARDS.push({ cv, tex, mat, mesh, on:false, born:0, life:0, ang:0, r:1, y:0, w:0.2, a:0, sc:0, dx:0, dy:0 });
+}
+function drawCard(c, head, text) {
+  const g = c.cv.getContext('2d'); g.clearRect(0, 0, 640, 168);
+  roundRect(g, 4, 4, 632, 160, 34); g.fillStyle = 'rgba(28,27,32,0.9)'; g.fill();
+  g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 2; g.stroke();
+  g.fillStyle = '#ff4d4f'; g.beginPath(); g.arc(52, 58, 16, 0, Math.PI*2); g.fill();
+  g.font = '500 26px -apple-system, "Apple SD Gothic Neo", sans-serif'; g.fillStyle = 'rgba(255,255,255,0.55)';
+  g.fillText(head, 84, 68);
+  g.font = '700 40px -apple-system, "Apple SD Gothic Neo", sans-serif'; g.fillStyle = '#fff';
+  g.fillText(text.length > 18 ? text.slice(0, 18) + '…' : text, 36, 128);
+  c.tex.needsUpdate = true;
+}
+// 머리 위 배지
+function makeBadge() {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthWrite: false, transparent: true }));
+  sp.scale.setScalar(0); scene.add(sp);
+  return { cv, tex, sp, s: 0, last: '' };
+}
+const BADGES = [makeBadge(), makeBadge()];
+function drawBadge(b, label) {
+  if (b.last === label) return; b.last = label;
+  const g = b.cv.getContext('2d'); g.clearRect(0, 0, 256, 256);
+  g.fillStyle = '#ff2e33'; g.beginPath(); g.arc(128, 128, 118, 0, Math.PI*2); g.fill();
+  g.fillStyle = '#fff'; g.font = '800 ' + (label.length > 2 ? 92 : 120) + 'px -apple-system, sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, 128, 136); b.tex.needsUpdate = true;
+}
+
+// ---------------- 후처리 (TD post 셰이더를 휴대폰용으로 줄임) ----------------
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const post = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, uA: { value: new THREE.Vector4() }, uB: { value: new THREE.Vector4() }, uRes: { value: new THREE.Vector2(1, 1) } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+  fragmentShader: /* glsl */`
+  uniform sampler2D tDiffuse; uniform vec4 uA; uniform vec4 uB; uniform vec2 uRes; varying vec2 vUv;
+  float h1(float n){ return fract(sin(n*127.1)*43758.5453); }
+  float h2(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
+  float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+    return mix(mix(h2(i),h2(i+vec2(1,0)),f.x), mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x), f.y); }
+  vec4 tx(vec2 uv){ return texture2D(tDiffuse, clamp(uv, 0.0, 1.0)); }
+  void main(){
+    vec2 uv = vUv; float t=uA.x, ag=uA.y, ch=uA.z, bu=uA.w, rec=uB.x;
+    float asp = uRes.x/uRes.y; vec2 p = (uv-0.5)*vec2(asp,1.0);
+    vec2 w = vec2(vn(uv*4.0+vec2(t*0.7,0.0)), vn(uv*4.0+vec2(0.0,t*0.9)+7.0)) - 0.5;
+    uv += w*(0.003*ag + 0.012*ch + 0.05*bu);
+    float g = clamp(ch*0.4+bu, 0.0, 1.5);
+    float ts = floor(t*mix(6.0,18.0,ch)); float band = floor(uv.y*mix(16.0,50.0,h1(ts)));
+    uv.x += step(1.0-0.35*g, h1(band*1.7+ts))*(h1(band+ts*3.1)-0.5)*0.10*g;
+    float sh = 0.0012 + 0.004*ag + 0.010*ch + 0.035*bu;
+    vec2 dir = normalize(p+1e-4)*sh;
+    vec4 cR = tx(uv+dir), cG = tx(uv), cB = tx(uv-dir);
+    vec4 fg = vec4(cR.r, cG.g, cB.b, max(cG.a, max(cR.a, cB.a)));
+    float r = length(p);
+    vec3 bgWarm = mix(vec3(0.075,0.05,0.03), vec3(0.008,0.006,0.005), smoothstep(0.0,0.95,r));
+    vec3 bgCold = mix(vec3(0.03,0.045,0.07), vec3(0.004,0.006,0.01), smoothstep(0.0,0.95,r));
+    vec3 bgRed = mix(vec3(0.16,0.02,0.02)*(0.6+0.4*sin(t*6.0)), vec3(0.01,0.0,0.0), smoothstep(0.0,1.0,r));
+    vec3 bg = mix(mix(bgWarm, bgCold, ag*0.7), bgRed, ch);
+    bg += vec3(1.0,0.85,0.6)*smoothstep(0.985,1.0,vn(uv*vec2(asp,1.0)*60.0+vec2(0.0,-t*0.6)))*(1.0-ch)*0.25;
+    vec3 col = fg.rgb + bg*(1.0-fg.a);
+    col *= 1.0 - (0.04*ag + 0.18*ch)*(0.5+0.5*sin(vUv.y*uRes.y*1.5 + t*30.0));
+    col += (h2(vUv*913.0+t)-0.5)*(0.02+0.06*ch+0.1*bu);
+    float flash = step(0.85, h1(floor(t*2.0)))*ch*0.2 + smoothstep(0.85,1.0,bu)*0.5;
+    col = mix(col, vec3(1.0)-col.gbr, clamp(flash,0.0,1.0)*0.6);
+    float lum = dot(col, vec3(0.299,0.587,0.114));
+    col = mix(col, vec3(lum*1.4, lum*0.35, lum*0.3), ch*0.35);
+    col += vec3(0.9,0.7,0.35)*0.18*sin(3.14159*rec)*smoothstep(rec*1.4-0.4, rec*1.4, 1.0-vUv.y);
+    col *= 1.0 - smoothstep(0.55,1.15,r)*0.65;
+    gl_FragColor = vec4(col, 1.0);
+  }`
+});
+composer.addPass(new OutputPass());
+composer.addPass(post);           // 색 변환 뒤에 글리치 (TD 화면과 같은 밝기)
+
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false); composer.setSize(w, h);
+  camera.aspect = w / h;
+  // 가로가 좁을수록 멀리서 (두 상이 화면 폭에 들어오게)
+  const need = 2.1, vfov = THREE.MathUtils.degToRad(camera.fov);
+  const dist = Math.max(5.2, need / 2 / (Math.tan(vfov / 2) * camera.aspect) + 0.6);
+  BASE_CAM.set(0, 0.25, dist);
+  camera.updateProjectionMatrix();
+  post.uniforms.uRes.value.set(w, h);
+}
+addEventListener('resize', resize); resize();
+
+// ---------------- 사운드 ----------------
+let AC = null, soundOn = false; const BUF = {}, LOOPS = {};
+const SND = ['ambient_loop','tension_loop','glitch_loop','noti_1','noti_2','noti_3','noti_4','noti_5','noti_6','vibrate','recover','burst'];
+async function initAudio() {
+  AC = new (window.AudioContext || window.webkitAudioContext)();
+  await Promise.all(SND.map(async n => {
+    try { const r = await fetch('assets/' + n + '.mp3'); BUF[n] = await AC.decodeAudioData(await r.arrayBuffer()); } catch (e) {}
+  }));
+  for (const n of ['ambient_loop','tension_loop','glitch_loop']) {
+    if (!BUF[n]) continue;
+    const src = AC.createBufferSource(); src.buffer = BUF[n]; src.loop = true;
+    const g = AC.createGain(); g.gain.value = 0; src.connect(g).connect(AC.destination); src.start();
+    LOOPS[n] = g;
+  }
+}
+function play(n, vol = 1) {
+  if (!soundOn || !AC || !BUF[n]) return;
+  const s = AC.createBufferSource(); s.buffer = BUF[n]; const g = AC.createGain(); g.gain.value = vol;
+  s.connect(g).connect(AC.destination); s.start();
+}
+const sndBtn = document.getElementById('snd');
+sndBtn.onclick = async () => {
+  if (!AC) await initAudio();
+  soundOn = !soundOn; if (AC.state === 'suspended') AC.resume();
+  sndBtn.textContent = soundOn ? '♪' : '×';
+};
+
+// ---------------- 메시지 ----------------
+function clean(text) {
+  text = String(text).replace(/[\r\n\t]+/g, ' ').trim().slice(0, 30);
+  const low = text.toLowerCase().replace(/ /g, '');
+  return BAD.some(w => low.includes(w)) ? null : text;
+}
+function push(text) {
+  S.count++; S.idle = 0; if (S.recover > 0) S.recover = 0;
+  S.stress = Math.min(100, S.stress + ADD);
+  let c = CARDS.find(c => !c.on) || CARDS.reduce((a, b) => a.born < b.born ? a : b);
+  const agit = sm(30, 70, S.stress);
+  Object.assign(c, { on:true, born:S.t, ang:Math.random()*Math.PI*2, r:0.6+Math.random()*0.45, y:-0.8+Math.random()*1.7,
+    w:(Math.random() < 0.5 ? -1 : 1)*(0.15+Math.random()*0.2), a:0, life:lerp(4, 30, agit), sc:0, dx:0, dy:0 });
+  drawCard(c, HEADS[Math.floor(Math.random()*HEADS.length)], text); c.mesh.visible = true;
+  play('noti_' + (1 + (S.count % 6)), lerp(0.35, 0.9, sm(20, 70, S.stress)));
+  if (S.stress > 35 && Math.random() < lerp(0.2, 0.8, agit)) { play('vibrate', 0.6); navigator.vibrate && navigator.vibrate(60); }
+  if (S.stress >= BURST_AT && S.armed) {
+    S.burst = 1.8; S.armed = false; play('burst', 1);
+    for (const k of CARDS) if (k.on) { k.dx = Math.cos(k.ang)*(1.5+Math.random()*1.5); k.dy = -1+Math.random()*2.5; }
+  }
+}
+// 모두의 잡념을 실시간으로 받음 (내 것도 여기로 돌아옴)
+function listen() {
+  const es = new EventSource('https://ntfy.sh/' + TOPIC + '/sse');
+  es.onmessage = e => {
+    try {
+      const ev = JSON.parse(e.data); if (ev.event !== 'message') return;
+      const j = JSON.parse(ev.message); if (j.hb) return;
+      const t = clean(j.text || ''); if (t) push(t);
+    } catch (err) {}
+  };
+  es.onerror = () => { es.close(); setTimeout(listen, 3000); };
+}
+
+const toastEl = document.getElementById('toast');
+function toast(m) { toastEl.textContent = m; toastEl.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => toastEl.classList.remove('on'), 1400); }
+let CID = ''; try { CID = localStorage.getItem('pv_cid') || ''; } catch (e) {}
+if (!CID) { CID = Math.random().toString(36).slice(2, 10); try { localStorage.setItem('pv_cid', CID); } catch (e) {} }
+let lastSend = 0;
+async function send(text, preset) {
+  text = (text || '').trim(); if (!text) return;
+  if (!clean(text)) { toast('그 말은 보살님께 전하기 어려워요'); return; }
+  const now = Date.now(); if (now - lastSend < 900) { toast('숨 한 번 쉬고 보내 주세요'); return; }
+  lastSend = now;
+  try {
+    const r = await fetch('https://ntfy.sh/' + TOPIC, { method: 'POST', body: JSON.stringify({ text, preset: preset ? 1 : 0, c: CID }) });
+    if (r.status === 429) { toast('사람이 많아요. 잠시 후 다시 보내 주세요'); return; }
+    if (!r.ok) throw 0;
+    navigator.vibrate && navigator.vibrate(30);
+  } catch (e) { toast('인터넷 연결을 확인해 주세요'); }
+}
+const chips = document.getElementById('chips');
+for (const p of PRESETS) { const b = document.createElement('button'); b.className = 'chip'; b.type = 'button'; b.textContent = p; b.onclick = () => send(p, 1); chips.appendChild(b); }
+document.getElementById('f').onsubmit = e => { e.preventDefault(); const t = document.getElementById('t'); send(t.value, 0); t.value = ''; t.blur(); };
+
+// 손가락으로 끌어서 돌려 보기
+let dragX = null;
+canvas.addEventListener('pointerdown', e => { dragX = e.clientX; });
+addEventListener('pointerup', () => { dragX = null; });
+canvas.addEventListener('pointermove', e => { if (dragX === null) return; S.drag += (e.clientX - dragX) * 0.4; dragX = e.clientX; });
+
+// ---------------- 매 프레임 ----------------
+const pill = document.getElementById('pill'), cntEl = document.getElementById('cnt'), readcap = document.getElementById('readcap');
+let lastT = performance.now(), lastStage = -1;
+function tick(now) {
+  requestAnimationFrame(tick);
+  const dt = Math.min((now - lastT) / 1000, 0.1); lastT = now;
+  S.t += dt; S.idle += dt; const t = S.t;
+  if (S.recover > 0) {
+    S.recover -= dt;
+    S.stress = Math.max(0, S.stress - dt * Math.max(25, S.stress / Math.max(S.recover, 0.3)));
+    if (S.recover <= 0) { S.recover = 0; S.stress = 0; S.count = 0; S.armed = true; }
+  } else {
+    S.stress = Math.max(0, S.stress - dt * (S.idle < 2 ? 1.2 : 4.0));
+    if (S.idle > RECOVER_AFTER && S.stress > 12) {
+      S.recover = RECOVER_TIME; S.readcap = RECOVER_TIME + 2.5; play('recover', 1);
+      for (const c of CARDS) if (c.on) c.life = Math.min(c.life, (t - c.born) + 0.6 + Math.random()*1.6);
+    }
+    if (S.stress < 60) S.armed = true;
+  }
+  S.burst = Math.max(0, S.burst - dt); S.readcap = Math.max(0, S.readcap - dt);
+  S.shown += (S.stress - S.shown) * Math.min(1, dt * 3);
+  const v = S.shown, agit = sm(30, 70, v), chaos = sm(70, 100, v), burst = Math.min(1, S.burst / 1.2), rec = S.recover > 0;
+
+  // 상태 표시
+  const st = stageOf(S.stress);
+  if (st !== lastStage) { lastStage = st; pill.firstChild.nodeValue = STAGES[st][0]; pill.style.color = STAGES[st][1]; }
+  cntEl.textContent = S.count > 99 ? '99+' : S.count;
+  readcap.style.opacity = S.readcap > 0 && S.readcap < RECOVER_TIME + 1.9 ? 1 : 0;
+
+  // 두 상
+  S.rot += (lerp(7, 16, agit) + 40 * chaos * (0.5 + 0.5 * Math.sin(t * 3.1))) * dt;
+  const sh = 0.004 * agit + 0.035 * chaos + 0.09 * burst;
+  FIGS.forEach((F, i) => {
+    const n1 = Math.sin(t*37.1+F.ph)*Math.sin(t*13.7), n2 = Math.sin(t*29.3+1+F.ph)*Math.cos(t*17.9);
+    F.grp.rotation.y = THREE.MathUtils.degToRad(F.dir * S.rot + S.drag + sh * 300 * n2);
+    F.grp.rotation.z = THREE.MathUtils.degToRad(sh * 40 * n1);
+    F.grp.position.x = F.x + sh * n1; F.grp.position.y = F.baseY + sh * 0.6 * n2;
+    const lag = i * 0.6;
+    F.mat.userData.u.uD.value.set(sm(70 + 6*lag, 100, v), sm(30 + 6*lag, 70, v), t, burst);
+    // 배지
+    const B = BADGES[i];
+    const show = S.count > 0 && (v > 25 || S.burst > 0) && !rec ? 1 : 0;
+    B.s += (show * lerp(0.30, 0.45, chaos) * (1 + 1.4 * burst) - B.s) * Math.min(1, dt * 6);
+    B.sp.scale.setScalar(B.s); B.sp.visible = B.s > 0.01;
+    B.sp.position.set(F.grp.position.x, F.baseY + 1.2, F.z - 0.2);
+    drawBadge(B, S.count > 99 ? '99+' : String(S.count));
   });
 
-  // ---- 연결 방식: GitHub Pages(https)에서 열리면 인터넷 중계(ntfy), 노트북에서 직접 열리면 로컬 ----
-  const TOPIC = 'pensive99-5ccf35a69c19';
-  const RELAY = location.protocol === 'https:';
-  let CID = '';
-  try { CID = localStorage.getItem('pv_cid') || ''; } catch (e) {}
-  if (!CID) { CID = Math.random().toString(36).slice(2, 10); try { localStorage.setItem('pv_cid', CID); } catch (e) {} }
+  // 카메라
+  camera.position.set(BASE_CAM.x + sh*0.5*Math.sin(t*51), BASE_CAM.y + sh*0.4*Math.cos(t*47), BASE_CAM.z);
+  camera.fov = 36 - 3*agit + 5*burst; camera.updateProjectionMatrix(); camera.lookAt(0, 0.05, 0);
 
-  let last = 0, stageNow = 0, lastState = { stress: 0, stage: 0, count: 0 };
-  const toastEl = document.getElementById('toast');
-  function toast(msg) {
-    toastEl.textContent = msg; toastEl.classList.add('on');
-    clearTimeout(toast.h); toast.h = setTimeout(() => toastEl.classList.remove('on'), 1500);
+  // 조명: 금빛 → 차갑게 → 붉게
+  const warm = [1.0, 0.80, 0.52], cold = [0.55, 0.70, 1.0], red = [1.0, 0.22, 0.16];
+  const k = [0,1,2].map(i => lerp(lerp(warm[i], cold[i], agit*0.55), red[i], chaos));
+  const flick = 1 - 0.5 * chaos * (0.5 + 0.5 * Math.sin(t*9 + Math.sin(t*2)*2));
+  key.color.setRGB(...k); key.intensity = 40 * lerp(1, 1.4, chaos) * flick;
+  fill.intensity = 8 * lerp(0.5, 1.6, agit);
+  rim.color.setRGB(...[0,1,2].map(i => lerp(1, red[i], chaos))); rim.intensity = 22 * lerp(0.9, 2.2, Math.min(1, agit + chaos));
+  hemi.intensity = lerp(0.8, 0.5, agit);
+
+  // 카드 궤도
+  for (let i = 0; i < CARD_N; i++) {
+    const c = CARDS[i]; if (!c.on) continue;
+    const age = t - c.born;
+    if (age > c.life && c.a <= 0.01) { c.on = false; c.mesh.visible = false; continue; }
+    const target = age < c.life ? 1 : 0;
+    c.a += (target - c.a) * Math.min(1, dt * (target ? 6 : 2.5));
+    c.sc += (1 - c.sc) * Math.min(1, dt * 9);
+    c.ang += c.w * (1 + 2.5*agit + 6*chaos) * dt;
+    const rr = c.r * lerp(1, 0.85, agit) + 0.08*chaos*Math.sin(t*9+i);
+    c.dx *= 1 - dt*1.2; c.dy *= 1 - dt*1.2; if (rec) c.dy += dt*0.6;
+    const j = 0.03*chaos;
+    c.mesh.position.set(Math.cos(c.ang)*rr + c.dx*0.6 + j*Math.sin(t*43+i*3), c.y + 0.06*Math.sin(t*0.8+i) + c.dy*0.6 + j*Math.cos(t*39+i), Math.sin(c.ang)*rr*0.75);
+    c.mesh.rotation.z = THREE.MathUtils.degToRad(6*chaos*Math.sin(t*17+i));
+    c.mesh.scale.setScalar(c.sc * (1 + 0.25*Math.exp(-age*6)*Math.sin(age*25)) * (1 + 0.15*burst));
+    c.mat.opacity = Math.max(0, Math.min(1, c.a));
   }
-  function feedback(stress) {
-    toast(REPLY[Math.min(REPLY.length - 2, Math.floor(stress / 25))]);
-    if (navigator.vibrate) navigator.vibrate(40);
-    document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake');
-  }
-  async function send(text, preset) {
-    text = (text || '').trim();
-    if (!text) return;
-    const now = Date.now();
-    if (now - last < 900) { toast('숨 한 번 쉬고 보내 주세요'); return; }
-    last = now;
-    try {
-      if (RELAY) {
-        const r = await fetch('https://ntfy.sh/' + TOPIC, { method: 'POST',
-          body: JSON.stringify({ text, preset: preset ? 1 : 0, c: CID }) });
-        if (r.status === 429) { toast('사람이 많아요. 잠시 후 다시 보내 주세요'); return; }
-        if (!r.ok) throw new Error(r.status);
-        feedback(Math.min(100, lastState.stress + 12));
-      } else {
-        const r = await fetch('/send', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ text, preset: preset ? 1 : 0 }) });
-        const j = await r.json();
-        if (!j.ok) { toast(j.msg || '잠시 후 다시 보내 주세요'); return; }
-        render(j); feedback(j.stress);
-      }
-    } catch (e) { toast(RELAY ? '인터넷 연결을 확인해 주세요' : '연결이 끊겼어요. 같은 와이파이인지 확인해 주세요'); }
-  }
-  function render(j) {
-    lastState = j;
-    document.getElementById('bar').style.width = Math.round(j.stress) + '%';
-    const s = STAGE[j.stage] || STAGE[0];
-    const el = document.getElementById('stage'); el.textContent = s[0]; el.style.color = s[1];
-    document.getElementById('count').textContent = '받은 알림 ' + (j.count > 99 ? '99+' : j.count) + '개';
-    stageNow = j.stage;
-  }
-  document.getElementById('f').onsubmit = e => {
-    e.preventDefault(); const t = document.getElementById('t');
-    send(t.value, 0); t.value = ''; document.getElementById('len').textContent = '0/30';
-  };
-  document.getElementById('t').oninput = e => document.getElementById('len').textContent = e.target.value.length + '/30';
-  function listen() {
-    if (RELAY) {
-      // 작품 상태를 실시간으로 받음 (노트북이 보내는 상태 채널)
-      const es = new EventSource('https://ntfy.sh/' + TOPIC + '-s/sse?since=latest');
-      es.onmessage = e => { try { render(JSON.parse(JSON.parse(e.data).message)); } catch (err) {} };
-      es.onerror = () => { es.close(); setTimeout(listen, 4000); };
-    } else {
-      (async function poll() {
-        try { const r = await fetch('/state', { cache: 'no-store' }); render(await r.json()); } catch (e) {}
-        setTimeout(poll, 1000);
-      })();
-    }
-  }
-  listen();
+
+  // 소리 층
+  if (soundOn && AC) {
+    const set = (n, v) => LOOPS[n] && LOOPS[n].gain.setTargetAtTime(v, AC.currentTime, 0.3);
+    set('ambient_loop', lerp(0.85, 0.25, agit) * (1 - 0.8*chaos) + (rec ? 0.4 : 0));
+    set('tension_loop', 0.75 * agit * (1 - 0.3*chaos));
+    set('glitch_loop', Math.min(1, 0.9*chaos + 0.8*burst) * (rec ? 0 : 1));
+  } else if (AC) { for (const n in LOOPS) LOOPS[n].gain.setTargetAtTime(0, AC.currentTime, 0.2); }
+
+  post.uniforms.uA.value.set(t, agit, chaos, burst);
+  post.uniforms.uB.value.set(rec ? 1 - sm(0, 1, S.recover / RECOVER_TIME) : 0, 0, 0, 0);
+  composer.render();
+}
+
+// ---------------- 시작 ----------------
+const gate = document.getElementById('gate'), enterBtn = document.getElementById('enter');
+ready.then(() => { enterBtn.classList.add('ready'); }).catch(() => { document.querySelector('.gate p').textContent = '불러오기에 실패했어요. 새로고침해 주세요.'; });
+async function enter(withSound) {
+  await ready;
+  if (withSound) { await initAudio(); soundOn = true; if (AC.state === 'suspended') AC.resume(); }
+  sndBtn.textContent = soundOn ? '♪' : '×';
+  gate.style.opacity = 0; setTimeout(() => gate.remove(), 800);
+}
+enterBtn.onclick = () => enter(true);
+document.getElementById('enterQuiet').onclick = () => enter(false);
+listen();
+requestAnimationFrame(tick);
+// 테스트용: 주소 끝에 #demo 를 붙이면 잡념이 자동으로 들어옴 (실제 전송 없음)
+if (location.hash === '#demo') { let k = 0; setInterval(() => { if (k++ < 9) push(PRESETS[k % PRESETS.length]); }, 700); }
+window.__pv = { S, push };
 </script>
 </body>
 </html>
