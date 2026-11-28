@@ -52,7 +52,12 @@
 
   .readcap { position:fixed; left:0; right:0; top:44%; text-align:center; pointer-events:none; opacity:0; transition:opacity 1.2s;
     font-family:"Nanum Myeongjo","AppleMyungjo","Noto Serif KR",serif; font-size:20px; letter-spacing:.12em; color:#e8cf9a; }
-  .toast { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 130px); transform:translate(-50%,16px); opacity:0;
+  .narr { position:fixed; left:20px; right:20px; bottom:calc(env(safe-area-inset-bottom) + 132px); text-align:center; pointer-events:none;
+    font-family:"Nanum Myeongjo","AppleMyungjo","Noto Serif KR",serif; font-size:16px; line-height:1.5; color:#ecd6a6;
+    text-shadow:0 1px 10px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.9); opacity:0; transform:translateY(6px); transition:opacity .7s, transform .7s; }
+  .narr.on { opacity:1; transform:translateY(0); }
+  .narr.hot { color:#ffb0a8; }
+  .toast { position:fixed; left:50%; top:calc(env(safe-area-inset-top) + 92px); transform:translate(-50%,-10px); opacity:0;
     background:var(--glass); border:1px solid var(--gold); color:var(--gold2); padding:8px 14px; border-radius:999px; font-size:13px;
     white-space:nowrap; transition:all .25s; pointer-events:none; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
   .toast.on { opacity:1; transform:translate(-50%,0); }
@@ -94,6 +99,7 @@
 </div>
 
 <div class="readcap" id="readcap">다시,&nbsp; 사유 중</div>
+<div class="narr" id="narr"></div>
 <div class="toast" id="toast"></div>
 
 <div class="bottom">
@@ -129,8 +135,10 @@ const BAD = ['시발','씨발','ㅅㅂ','ㅆㅂ','시바','씨바','병신','ㅂ
 const STAGES = [['평온','#8fbf9f'],['동요','#ffb347'],['번뇌 폭발','#ff4d4f'],['다시 평온…','#d8b46a']];
 
 // ---------------- 상태 (TD 의 core 와 같은 규칙) ----------------
-const S = { stress:0, shown:0, count:0, idle:99, recover:0, burst:0, armed:true, rot:0, t:0, readcap:0, drag:0 };
-const ADD = 12, RECOVER_AFTER = 6, RECOVER_TIME = 4.5, BURST_AT = 96;
+const S = { stress:0, shown:0, count:0, idle:99, recover:0, burst:0, armed:true, rot:0, t:0, readcap:0, drag:0, recStart:0, knock:0, pulse:0, lvl:-1, sighed:false, smiled:false };
+const ADD = 12, RECOVER_AFTER = 6, RECOVER_TIME = 6.0, BURST_AT = 96;
+// 목탁 세 번에 맞춰 번뇌가 계단처럼 내려감 (시각, 남는 비율, 문구)
+const KNOCKS = [[0.0, 0.62, '똑 — 목탁 소리.'], [0.9, 0.32, '알림이 하나씩 꺼진다.'], [1.8, 0.10, '구겨졌던 자세가 펴진다.']];
 const sm = (a,b,x) => { const t = Math.min(Math.max((x-a)/(b-a),0),1); return t*t*(3-2*t); };
 const lerp = (a,b,t) => a+(b-a)*t;
 const stageOf = s => S.recover > 0 ? 3 : s < 30 ? 0 : s < 70 ? 1 : 2;
@@ -320,6 +328,7 @@ const post = new ShaderPass({
     float lum = dot(col, vec3(0.299,0.587,0.114));
     col = mix(col, vec3(lum*1.4, lum*0.35, lum*0.3), ch*0.35);
     col += vec3(0.9,0.7,0.35)*0.18*sin(3.14159*rec)*smoothstep(rec*1.4-0.4, rec*1.4, 1.0-vUv.y);
+    col += vec3(1.0,0.78,0.42)*0.10*uB.y*(1.0-smoothstep(0.2,1.2,r));   // 목탁 칠 때 은은한 금빛
     col *= 1.0 - smoothstep(0.55,1.15,r)*0.65;
     gl_FragColor = vec4(col, 1.0);
   }`
@@ -354,7 +363,7 @@ function unlockAudio() {
   silentEl.play().catch(() => {});
   if (AC.state !== 'running') AC.resume();
   const b = AC.createBuffer(1, 1, 22050), s0 = AC.createBufferSource(); s0.buffer = b; s0.connect(AC.destination); s0.start(0);
-  if (!loading) loading = loadSounds();
+  if (!loading) loading = Promise.all([loadSounds(), loadKnock()]);
 }
 async function loadSounds() {
   await Promise.all(SND.map(async n => {
@@ -370,6 +379,16 @@ async function loadSounds() {
   }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && soundOn && AC) { AC.resume(); silentEl && silentEl.play().catch(() => {}); } });
+const KNOCK_URL = 'data:audio/mpeg;base64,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duUzWARu+v6NRqr50S2sUz+9JHdd8vkjv5MFfU+Fw62/CveKhPKisuSm/6ab4tK34qs76S4iyu9Mmf/Xnf1nf9YN/2Bn/+SqjSQpNub/+1LE5IGMEZz8zCylwW4enwGFCbmjV/+4ayiISxxGw+Mr//rXNEIiGQ+QI3Pj6u6uGsoiEscXYfm+6q6nmxWTThPN////5ZP/7JUMmUMDBo5erAwaORqyggTkfsoIVDJkFhcM4qLcU//FmUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7UsTkgAjAPQmmnKTBrh4e4PghCVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//tSxOmACpw/ASCkwUlwJleIkA/AVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+1LEoYPAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7UsShg8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//tSxKGDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+1LEoYPAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==';
+async function loadKnock() {
+  try { const r = await fetch(KNOCK_URL); const ab = await r.arrayBuffer();
+    BUF.knock = await new Promise((ok, no) => AC.decodeAudioData(ab, ok, no)); } catch (e) {}
+}
+function playAt(n, vol, rate, offset) {
+  if (!soundOn || !AC || !BUF[n]) return;
+  const s = AC.createBufferSource(); s.buffer = BUF[n]; s.playbackRate.value = rate || 1;
+  const g = AC.createGain(); g.gain.value = vol; s.connect(g).connect(AC.destination); s.start(0, offset || 0);
+}
 function play(n, vol = 1) {
   if (!soundOn || !AC || !BUF[n]) return;
   const s = AC.createBufferSource(); s.buffer = BUF[n]; const g = AC.createGain(); g.gain.value = vol;
@@ -389,8 +408,11 @@ function clean(text) {
   return BAD.some(w => low.includes(w)) ? null : text;
 }
 function push(text) {
-  S.count++; S.idle = 0; if (S.recover > 0) S.recover = 0;
+  S.count++; S.idle = 0;
+  if (S.recover > 0) { S.recover = 0; narrate('목탁 소리가 끊긴다.', { force: true }); }
+  const before = S.stress;
   S.stress = Math.min(100, S.stress + ADD);
+  levelCheck(before, S.stress, text);
   let c = CARDS.find(c => !c.on) || CARDS.reduce((a, b) => a.born < b.born ? a : b);
   const agit = sm(30, 70, S.stress);
   Object.assign(c, { on:true, born:S.t, ang:Math.random()*Math.PI*2, r:0.6+Math.random()*0.45, y:-0.8+Math.random()*1.7,
@@ -399,7 +421,7 @@ function push(text) {
   play('noti_' + (1 + (S.count % 6)), lerp(0.35, 0.9, sm(20, 70, S.stress)));
   if (S.stress > 35 && Math.random() < lerp(0.2, 0.8, agit)) { play('vibrate', 0.6); navigator.vibrate && navigator.vibrate(60); }
   if (S.stress >= BURST_AT && S.armed) {
-    S.burst = 1.8; S.armed = false; play('burst', 1);
+    S.burst = 1.8; S.armed = false; play('burst', 1); narrate('번뇌 폭발 — 알림 99+', { force: true, hot: true, hold: 3200 });
     for (const k of CARDS) if (k.on) { k.dx = Math.cos(k.ang)*(1.5+Math.random()*1.5); k.dy = -1+Math.random()*2.5; }
   }
 }
@@ -416,6 +438,37 @@ function listen() {
   es.onerror = () => { es.close(); setTimeout(listen, 3000); };
 }
 
+// ---------------- 반가사유상의 상태 문구 ----------------
+const narrEl = document.getElementById('narr');
+const UP = [[8,'고요 속에 작은 진동이 인다.'], [20,'입가의 미소가 조금 굳는다.'], [30,'미소가 사라진다.'],
+            [45,'뺨에 댄 손가락이 떨린다.'], [58,'천사백 년의 자세가 흔들린다.'], [70,'허리가 꺾인다. 사유가 무너진다.'],
+            [84,'얼굴이 일그러진다.']];
+const DOWN = [[70,'겨우 자세를 추스른다.'], [30,'미소가 조금씩 돌아온다.'], [8,'다시, 고요.']];
+const REACT = [
+  [t => `‘${t}’ … 보살님은 미동도 없다.`, t => `‘${t}’ — 알림이 스쳐 지나간다.`, t => `‘${t}’ … 눈을 감은 채 듣고 있다.`],
+  [t => `‘${t}’에 미간이 좁혀진다.`, t => `‘${t}’ … 눈꺼풀이 파르르 떨린다.`, t => `‘${t}’ — 손끝에 힘이 들어간다.`],
+  [t => `‘${t}’ — 더는 버티기 어렵다.`, t => `‘${t}’에 고개가 꺾인다.`, t => `‘${t}’ … 사유가 산산이 흩어진다.`]];
+let narrUntil = 0, narrLast = 0;
+function narrate(text, opt = {}) {
+  const now = performance.now();
+  if (!opt.force && now - narrLast < (opt.minGap || 1400)) return;
+  narrLast = now; narrUntil = now + (opt.hold || 2600);
+  narrEl.classList.remove('on'); narrEl.classList.toggle('hot', !!opt.hot);
+  setTimeout(() => { narrEl.textContent = text; narrEl.classList.add('on'); }, 120);
+}
+function narrTick() { if (narrUntil && performance.now() > narrUntil) { narrEl.classList.remove('on'); narrUntil = 0; } }
+// 번뇌가 오르내릴 때 단계 문구
+function levelCheck(prev, now, msgText) {
+  let said = false;
+  let top = -1; for (let i = 0; i < UP.length; i++) if (now >= UP[i][0]) top = i;
+  if (top > S.lvl) { S.lvl = top; narrate(UP[top][1], { force: true, hot: UP[top][0] >= 70 }); said = true; }
+  if (!said && msgText && Math.random() < 0.75) {
+    const st = now < 30 ? 0 : now < 70 ? 1 : 2;
+    const f = REACT[st][Math.floor(Math.random() * REACT[st].length)];
+    narrate(f(msgText.length > 12 ? msgText.slice(0, 12) + '…' : msgText), { hot: st === 2 });
+  }
+}
+let prevShown = 0;
 const toastEl = document.getElementById('toast');
 function toast(m) { toastEl.textContent = m; toastEl.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => toastEl.classList.remove('on'), 1400); }
 let CID = ''; try { CID = localStorage.getItem('pv_cid') || ''; } catch (e) {}
@@ -453,18 +506,38 @@ function tick(now) {
   S.t += dt; S.idle += dt; const t = S.t;
   if (S.recover > 0) {
     S.recover -= dt;
-    S.stress = Math.max(0, S.stress - dt * Math.max(25, S.stress / Math.max(S.recover, 0.3)));
-    if (S.recover <= 0) { S.recover = 0; S.stress = 0; S.count = 0; S.armed = true; }
+    const e = RECOVER_TIME - S.recover;
+    // 목탁: 칠 때마다 번뇌가 한 계단씩 내려가고, 알림이 몇 개씩 꺼짐
+    while (S.knock < KNOCKS.length && e >= KNOCKS[S.knock][0]) {
+      const [kt, keep, line] = KNOCKS[S.knock];
+      S.stress = Math.min(S.stress, S.recStart * keep);
+      S.pulse = 1;
+      playAt('knock', 0.9, [1, 0.97, 1.02][S.knock]);
+      navigator.vibrate && navigator.vibrate(25);
+      narrate(line, { force: true, hold: 1100 });
+      const on = CARDS.filter(c => c.on).sort((a, b) => a.born - b.born);
+      on.slice(0, Math.ceil(on.length / (KNOCKS.length - S.knock))).forEach(c => { c.life = Math.min(c.life, t - c.born); c.dy += 0.6; });
+      S.knock++;
+    }
+    if (!S.sighed && e >= 2.5) { S.sighed = true; playAt('recover', 0.9, 1, 1.75); narrate('후 — 깊은 숨.', { force: true, hold: 1500 }); }
+    if (S.sighed && e >= 2.5) S.stress = Math.max(0, S.stress - dt * 6);
+    if (!S.smiled && e >= 4.0) { S.smiled = true; S.stress = 0; narrate('입가에 미소가 돌아온다.', { force: true, hold: 1800 }); S.readcap = 2.2 + 2.4; }
+    if (S.recover <= 0) { S.recover = 0; S.stress = 0; S.count = 0; S.armed = true; S.lvl = -1; }
   } else {
+    const before = S.stress;
     S.stress = Math.max(0, S.stress - dt * (S.idle < 2 ? 1.2 : 4.0));
+    for (const [lv, line] of DOWN) if (before >= lv && S.stress < lv && S.idle > 1.5) narrate(line, { force: true });
+    while (S.lvl >= 0 && S.stress < UP[S.lvl][0] - 8) S.lvl--;      // 내려간 만큼 단계 문구를 다시 쓸 수 있게
     if (S.idle > RECOVER_AFTER && S.stress > 12) {
-      S.recover = RECOVER_TIME; S.readcap = RECOVER_TIME + 2.5; play('recover', 1);
-      for (const c of CARDS) if (c.on) c.life = Math.min(c.life, (t - c.born) + 0.6 + Math.random()*1.6);
+      S.recover = RECOVER_TIME; S.recStart = S.stress; S.knock = 0; S.sighed = false; S.smiled = false;
+      narrate('잡념이 멎었다.', { force: true, hold: 900 });
     }
     if (S.stress < 60) S.armed = true;
   }
+  S.pulse = Math.max(0, S.pulse - dt * 2.2);
+  narrTick();
   S.burst = Math.max(0, S.burst - dt); S.readcap = Math.max(0, S.readcap - dt);
-  S.shown += (S.stress - S.shown) * Math.min(1, dt * 3);
+  S.shown += (S.stress - S.shown) * Math.min(1, dt * (S.recover > 0 ? 7 : 3));
   const v = S.shown, agit = sm(30, 70, v), chaos = sm(70, 100, v), burst = Math.min(1, S.burst / 1.2), rec = S.recover > 0;
 
   // 상태 표시
@@ -473,7 +546,7 @@ function tick(now) {
   cntEl.textContent = S.count > 99 ? '99+' : S.count;
   gfill.style.width = v.toFixed(1) + '%'; gval.textContent = Math.round(S.stress);
   gauge.classList.toggle('hot', S.stress >= 70 && !rec);
-  readcap.style.opacity = S.readcap > 0 && S.readcap < RECOVER_TIME + 1.9 ? 1 : 0;
+  readcap.style.opacity = S.readcap > 0 && S.readcap < 2.4 ? 1 : 0;
 
   // 두 상
   S.rot += (lerp(7, 16, agit) + 40 * chaos * (0.5 + 0.5 * Math.sin(t * 3.1))) * dt;
@@ -502,6 +575,7 @@ function tick(now) {
   const warm = [1.0, 0.80, 0.52], cold = [0.55, 0.70, 1.0], red = [1.0, 0.22, 0.16];
   const k = [0,1,2].map(i => lerp(lerp(warm[i], cold[i], agit*0.55), red[i], chaos));
   const flick = 1 - 0.5 * chaos * (0.5 + 0.5 * Math.sin(t*9 + Math.sin(t*2)*2));
+  if (S.pulse > 0) for (let i = 0; i < 3; i++) k[i] = lerp(k[i], warm[i] * 1.25, S.pulse * 0.6);
   key.color.setRGB(...k); key.intensity = 40 * lerp(1, 1.4, chaos) * flick;
   fill.intensity = 8 * lerp(0.5, 1.6, agit);
   rim.color.setRGB(...[0,1,2].map(i => lerp(1, red[i], chaos))); rim.intensity = 22 * lerp(0.9, 2.2, Math.min(1, agit + chaos));
@@ -511,7 +585,9 @@ function tick(now) {
   for (let i = 0; i < CARD_N; i++) {
     const c = CARDS[i]; if (!c.on) continue;
     const age = t - c.born;
-    if (age > c.life && c.a <= 0.01) { c.on = false; c.mesh.visible = false; continue; }
+    if (age > c.life && c.a <= 0.01) { c.on = false; c.mesh.visible = false;
+      if (!rec && S.stress < 30 && Math.random() < 0.5) narrate('알림이 스르르 사라진다. 미소는 그대로다.');
+      continue; }
     const target = age < c.life ? 1 : 0;
     c.a += (target - c.a) * Math.min(1, dt * (target ? 6 : 2.5));
     c.sc += (1 - c.sc) * Math.min(1, dt * 9);
@@ -534,7 +610,7 @@ function tick(now) {
   } else if (AC) { for (const n in LOOPS) LOOPS[n].gain.setTargetAtTime(0, AC.currentTime, 0.2); }
 
   post.uniforms.uA.value.set(t, agit, chaos, burst);
-  post.uniforms.uB.value.set(rec ? 1 - sm(0, 1, S.recover / RECOVER_TIME) : 0, 0, 0, 0);
+  post.uniforms.uB.value.set(rec ? 1 - sm(0, 1, S.recover / RECOVER_TIME) : 0, S.pulse, 0, 0);
   composer.render();
 }
 
