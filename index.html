@@ -343,27 +343,42 @@ addEventListener('resize', resize); resize();
 // ---------------- 사운드 ----------------
 let AC = null, soundOn = false; const BUF = {}, LOOPS = {};
 const SND = ['ambient_loop','tension_loop','glitch_loop','noti_1','noti_2','noti_3','noti_4','noti_5','noti_6','vibrate','recover','burst'];
-async function initAudio() {
-  AC = new (window.AudioContext || window.webkitAudioContext)();
+// 휴대폰 소리 잠금 해제: 반드시 버튼을 누른 그 순간(기다림 없이) 실행해야 함
+const SILENT = 'data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAAFgAACbEAHR0dHSgoKCgoMzMzMz09PT09SEhISFNTU1NTXl5eXmlpaWlpc3Nzc35+fn5+iYmJiZSUlJSUnp6enp6pqamptLS0tLS/v7+/ysrKysrU1NTU39/f39/q6urq9fX19fX/////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQELwAAAAAAAAmxyOFTSgAAAAAAAAAAAAAAAAD/80DEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsRbAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80DEpAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsSjAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80DEpAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsSjAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80DEpAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsSjAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
+let silentEl = null, loading = null;
+function unlockAudio() {
+  if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  // 아이폰 무음 스위치가 켜져 있어도 들리도록, 소리 없는 오디오를 계속 재생
+  if (!silentEl) { silentEl = new Audio(SILENT); silentEl.loop = true; silentEl.setAttribute('playsinline', ''); }
+  silentEl.play().catch(() => {});
+  if (AC.state !== 'running') AC.resume();
+  const b = AC.createBuffer(1, 1, 22050), s0 = AC.createBufferSource(); s0.buffer = b; s0.connect(AC.destination); s0.start(0);
+  if (!loading) loading = loadSounds();
+}
+async function loadSounds() {
   await Promise.all(SND.map(async n => {
-    try { const r = await fetch('assets/' + n + '.mp3'); BUF[n] = await AC.decodeAudioData(await r.arrayBuffer()); } catch (e) {}
+    try { const r = await fetch('assets/' + n + '.mp3');
+      const ab = await r.arrayBuffer();
+      BUF[n] = await new Promise((ok, no) => AC.decodeAudioData(ab, ok, no)); } catch (e) { console.warn('sound', n, e); }
   }));
   for (const n of ['ambient_loop','tension_loop','glitch_loop']) {
-    if (!BUF[n]) continue;
+    if (!BUF[n] || LOOPS[n]) continue;
     const src = AC.createBufferSource(); src.buffer = BUF[n]; src.loop = true;
     const g = AC.createGain(); g.gain.value = 0; src.connect(g).connect(AC.destination); src.start();
     LOOPS[n] = g;
   }
 }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && soundOn && AC) { AC.resume(); silentEl && silentEl.play().catch(() => {}); } });
 function play(n, vol = 1) {
   if (!soundOn || !AC || !BUF[n]) return;
   const s = AC.createBufferSource(); s.buffer = BUF[n]; const g = AC.createGain(); g.gain.value = vol;
   s.connect(g).connect(AC.destination); s.start();
 }
 const sndBtn = document.getElementById('snd');
-sndBtn.onclick = async () => {
-  if (!AC) await initAudio();
-  soundOn = !soundOn; if (AC.state === 'suspended') AC.resume();
+sndBtn.onclick = () => {
+  soundOn = !soundOn;
+  if (soundOn) unlockAudio(); else if (silentEl) silentEl.pause();
   sndBtn.textContent = soundOn ? '♪' : '×';
 };
 
@@ -526,11 +541,10 @@ function tick(now) {
 // ---------------- 시작 ----------------
 const gate = document.getElementById('gate'), enterBtn = document.getElementById('enter');
 ready.then(() => { enterBtn.classList.add('ready'); }).catch(() => { document.querySelector('.gate p').textContent = '불러오기에 실패했어요. 새로고침해 주세요.'; });
-async function enter(withSound) {
-  await ready;
-  if (withSound) { await initAudio(); soundOn = true; if (AC.state === 'suspended') AC.resume(); }
+function enter(withSound) {
+  if (withSound) { unlockAudio(); soundOn = true; }      // 기다리기 전에 바로 (휴대폰 규칙)
   sndBtn.textContent = soundOn ? '♪' : '×';
-  gate.style.opacity = 0; setTimeout(() => gate.remove(), 800);
+  ready.then(() => { gate.style.opacity = 0; setTimeout(() => gate.remove(), 800); });
 }
 enterBtn.onclick = () => enter(true);
 document.getElementById('enterQuiet').onclick = () => enter(false);
