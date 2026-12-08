@@ -49,14 +49,14 @@
   .chips { display:flex; gap:6px; overflow-x:auto; padding:0 16px 10px; scrollbar-width:none;
     -webkit-mask-image:linear-gradient(90deg,#000 0 85%,transparent); mask-image:linear-gradient(90deg,#000 0 85%,transparent); }
   .chips::-webkit-scrollbar { display:none; }
-  .chip { flex:0 0 auto; border:1px solid var(--soft); background:var(--glass); color:var(--text); border-radius:999px;
+  .chip { flex:0 0 auto; border:1px solid var(--line); background:var(--glass); color:var(--text); border-radius:999px;
     padding:8px 13px; font-size:13.5px; font-family:inherit; white-space:nowrap; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
   .chip:active { transform:scale(.95); border-color:var(--text); }
   form { display:flex; gap:8px; padding:0 16px; }
   input { flex:1; min-width:0; border:1px solid rgba(241,235,224,.18); background:rgba(16,14,12,.85); color:var(--text); border-radius:14px;
     padding:13px 16px; font-size:16px; font-family:inherit; outline:none; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
   input:focus { border-color:rgba(241,235,224,.45); }
-  .send { border:0; background:var(--text); color:var(--ink); font-weight:700; font-size:15px; border-radius:14px; padding:0 18px; font-family:inherit; }
+  .send { border:0; background:var(--gold); color:#14100a; font-weight:700; font-size:15px; border-radius:14px; padding:0 18px; font-family:inherit; }
   .send:active { transform:scale(.95); }
 
   .readcap { position:fixed; left:0; right:0; top:44%; text-align:center; pointer-events:none; opacity:0; transition:opacity 1.2s;
@@ -71,26 +71,34 @@
     white-space:nowrap; transition:all .25s; pointer-events:none; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
   .toast.on { opacity:1; transform:translate(-50%,0); }
 
-  .gate { position:fixed; inset:0; z-index:10; display:flex; flex-direction:column; justify-content:space-between;
-    padding:calc(env(safe-area-inset-top) + 26px) 26px calc(env(safe-area-inset-bottom) + 22px); transition:opacity .8s;
-    background:var(--paper); color:var(--ink); }
-  .gate .course { font-size:11px; letter-spacing:.02em; color:#8a847b; }
-  .gate .hero { margin:auto 0; padding-top:24px; }
-  .gate h1 { margin:0; font-family:var(--disp); font-weight:400; font-size:clamp(52px,16vw,68px); line-height:1; color:var(--ink); letter-spacing:-.02em; }
+  body.intro .top, body.intro .gauge, body.intro .bottom, body.intro .narr, body.intro .readcap { opacity:0; pointer-events:none; }
+  .top, .gauge, .bottom { transition:opacity .8s; }
+  .gate { position:fixed; inset:0; z-index:10; pointer-events:none; transition:opacity .8s; }
+  .gate .skip { position:absolute; top:calc(env(safe-area-inset-top) + 18px); right:18px; pointer-events:auto; background:none; border:0;
+    color:var(--dim); font:inherit; font-size:12px; padding:6px; transition:opacity .4s; }
+  .gate .course { position:absolute; top:calc(env(safe-area-inset-top) + 22px); left:22px; font-size:11px; letter-spacing:.06em; color:var(--gold); }
+  .gate .loading { position:absolute; left:22px; right:22px; bottom:calc(env(safe-area-inset-bottom) + 28px); height:1px; background:rgba(201,162,74,.18); transition:opacity .4s; }
+  .gate .loading i { display:block; height:100%; width:0; background:var(--gold); transition:width .2s; }
+  .gate .sheet { position:absolute; left:0; right:0; bottom:0; padding:110px 24px calc(env(safe-area-inset-bottom) + 20px);
+    background:linear-gradient(rgba(7,6,5,0), rgba(7,6,5,.88) 32%, #070605 60%); opacity:0; transform:translateY(24px);
+    transition:opacity .9s, transform .9s; pointer-events:none; }
+  .gate.show .sheet { opacity:1; transform:none; pointer-events:auto; }
+  .gate.show .skip, .gate.show .loading { opacity:0; pointer-events:none; }
+  .gate h1 { margin:0; font-family:var(--disp); font-weight:400; font-size:46px; line-height:1; color:var(--text); letter-spacing:-.01em; }
   .gate h1 b { font-weight:400; color:var(--red); margin-left:6px; }
-  .gate .lead { margin:16px 0 0; font-size:16px; line-height:1.6; color:var(--ink); }
-  .gate ol { list-style:none; margin:26px 0 0; padding:0; display:grid; gap:8px; counter-reset:s; }
-  .gate li { display:flex; gap:12px; font-size:14px; color:#4a453f; counter-increment:s; }
-  .gate li::before { content:counter(s); color:var(--red); font-size:12px; padding-top:2px; font-variant-numeric:tabular-nums; }
-  .gate li span { color:#8a847b; }
-  .gate .act { margin-top:30px; }
-  .gate .bar { height:2px; background:#e2ddd3; overflow:hidden; margin-bottom:14px; }
-  .gate .bar i { display:block; height:100%; width:0; background:#bdb6aa; transition:width .2s; }
-  .gate button { width:100%; border:0; border-radius:12px; padding:16px; font-size:16px; font-weight:600; font-family:inherit;
-    background:var(--ink); color:var(--paper); opacity:.3; transition:opacity .3s; }
-  .gate button.ready { opacity:1; }
-  .gate .quiet { background:none; color:#8a847b; font-weight:500; font-size:13px; padding:12px 0 0; opacity:1; }
-  .gate .credit { margin-top:16px; font-size:10px; line-height:1.55; color:#a39d93; }
+  .gate .lead { margin:12px 0 0; font-size:15px; line-height:1.6; color:var(--gold2); }
+  .gate ol { list-style:none; margin:18px 0 0; padding:14px 0 0; border-top:1px solid var(--line); display:grid; gap:7px; counter-reset:s; }
+  .gate li { display:flex; gap:12px; font-size:14px; color:var(--text); counter-increment:s; }
+  .gate li::before { content:counter(s); color:var(--gold); font-size:12px; padding-top:2px; width:8px; }
+  .gate .act { margin-top:22px; }
+  .gate button.go { width:100%; border:0; border-radius:14px; padding:16px; font-size:16px; font-weight:700; font-family:inherit;
+    background:var(--gold); color:#14100a; }
+  .gate .quiet { display:block; width:100%; background:none; border:0; color:var(--dim); font:inherit; font-size:13px; padding:12px 0 0; }
+  .gate .credit { margin-top:12px; font-size:10px; line-height:1.5; color:#6d6458; text-align:center; }
+  .flash { position:fixed; inset:0; z-index:9; pointer-events:none; opacity:0;
+    background:radial-gradient(circle at 50% 38%, rgba(255,240,210,.95), rgba(232,49,42,.55) 35%, rgba(7,6,5,0) 70%); }
+  .flash.on { animation:flash .9s ease-out; }
+  @keyframes flash { 0% { opacity:0; } 12% { opacity:1; } 100% { opacity:0; } }
 </style>
 <script type="importmap">
 { "imports": {
@@ -99,7 +107,7 @@
 } }
 </script>
 </head>
-<body>
+<body class="intro">
 <canvas id="c"></canvas>
 
 <div class="top">
@@ -128,22 +136,24 @@
   </form>
 </div>
 
+<div class="flash" id="flash"></div>
 <div class="gate" id="gate">
   <div class="course">TouchDesigner · Vibe Coding</div>
-  <div class="hero">
+  <button class="skip" id="skip">건너뛰기</button>
+  <div class="loading"><i id="load"></i></div>
+  <div class="sheet">
     <h1>반가사유<b>99+</b></h1>
-    <p class="lead">천사백 년의 고요에<br>휴대폰 알림이 쏟아진다면.</p>
+    <p class="lead">천사백 년의 고요에 휴대폰 알림이 쏟아진다면.</p>
     <ol>
       <li>떠오르는 잡념을 보낸다</li>
-      <li>잡념이 쌓이면 보살이 무너진다 <span>· 모두의 화면이 함께</span></li>
+      <li>잡념이 쌓이면 보살이 무너진다 · 모두의 화면이 함께</li>
       <li>6초 동안 모두 멈추면 미소가 돌아온다</li>
     </ol>
-  </div>
-  <div class="act">
-    <div class="bar"><i id="load"></i></div>
-    <button id="enter">소리와 함께 들어가기</button>
-    <button class="quiet" id="enterQuiet">소리 없이 보기</button>
-    <div class="credit">3D 데이터: 국립중앙박물관 금동 반가사유상, 공공누리 제1유형(출처표시) · 웹용으로 용량 축소</div>
+    <div class="act">
+      <button class="go" id="enter">소리와 함께 들어가기</button>
+      <button class="quiet" id="enterQuiet">소리 없이 보기</button>
+      <div class="credit">3D 데이터: 국립중앙박물관 금동 반가사유상, 공공누리 제1유형(출처표시)</div>
+    </div>
   </div>
 </div>
 
@@ -436,7 +446,7 @@ function clean(text) {
   return BAD.some(w => low.includes(w)) ? null : text;
 }
 function push(text) {
-  S.count++; S.idle = 0;
+  S.count++; S.idle = 0; const introCard = S.intro;
   if (S.recover > 0) { S.recover = 0; narrate('목탁 소리가 끊긴다.', { force: true }); }
   const before = S.stress;
   S.stress = Math.min(100, S.stress + ADD);
@@ -445,11 +455,12 @@ function push(text) {
   const agit = sm(30, 70, S.stress);
   Object.assign(c, { on:true, born:S.t, ang:Math.random()*Math.PI*2, r:0.6+Math.random()*0.45, y:-0.8+Math.random()*1.7,
     w:(Math.random() < 0.5 ? -1 : 1)*(0.15+Math.random()*0.2), a:0, life:lerp(4, 30, agit), sc:0, dx:0, dy:0 });
+  if (introCard) { c.stack = S.count - 1; c.sx = (Math.random() - 0.5) * 0.3; c.rz = (Math.random() - 0.5) * 10; c.life = 60; } else c.stack = null;
   drawCard(c, HEADS[Math.floor(Math.random()*HEADS.length)], text); c.mesh.visible = true;
   play('noti_' + (1 + (S.count % 6)), lerp(0.35, 0.9, sm(20, 70, S.stress)));
   if (S.stress > 35 && Math.random() < lerp(0.2, 0.8, agit)) { play('vibrate', 0.6); navigator.vibrate && navigator.vibrate(60); }
   if (S.stress >= BURST_AT && S.armed) {
-    S.burst = 1.8; S.armed = false; play('burst', 1); narrate('번뇌 폭발 — 알림 99+', { force: true, hot: true, hold: 3200 });
+    S.burst = 1.8; S.armed = false; if (S.intro) { const fl = document.getElementById('flash'); fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on'); } play('burst', 1); narrate('번뇌 폭발 — 알림 99+', { force: true, hot: true, hold: 3200 });
     for (const k of CARDS) if (k.on) { k.dx = Math.cos(k.ang)*(1.5+Math.random()*1.5); k.dy = -1+Math.random()*2.5; }
   }
 }
@@ -460,7 +471,7 @@ function listen() {
     try {
       const ev = JSON.parse(e.data); if (ev.event !== 'message') return;
       const j = JSON.parse(ev.message); if (j.hb) return;
-      const t = clean(j.text || ''); if (t) push(t);
+      const t = clean(j.text || ''); if (t && !S.intro) push(t);
     } catch (err) {}
   };
   es.onerror = () => { es.close(); setTimeout(listen, 3000); };
@@ -588,7 +599,7 @@ function tick(now) {
     F.mat.userData.u.uD.value.set(sm(70 + 6*lag, 100, v), sm(30 + 6*lag, 70, v), t, burst);
     // 배지
     const B = BADGES[i];
-    const show = S.count > 0 && (v > 25 || S.burst > 0) && !rec ? 1 : 0;
+    const show = S.count > 0 && (v > 25 || S.burst > 0) && !rec && !S.intro ? 1 : 0;
     B.s += (show * lerp(0.30, 0.45, chaos) * (1 + 1.4 * burst) - B.s) * Math.min(1, dt * 6);
     B.sp.scale.setScalar(B.s); B.sp.visible = B.s > 0.01;
     B.sp.position.set(F.grp.position.x, F.baseY + 1.2, F.z - 0.2);
@@ -623,6 +634,13 @@ function tick(now) {
     const rr = c.r * lerp(1, 0.85, agit) + 0.08*chaos*Math.sin(t*9+i);
     c.dx *= 1 - dt*1.2; c.dy *= 1 - dt*1.2; if (rec) c.dy += dt*0.6;
     const j = 0.03*chaos;
+    if (c.stack != null) {
+      const k = c.stack, sy = 0.62 + k * 0.135;
+      c.mesh.position.set(c.sx + c.dx*0.6 + j*Math.sin(t*43+i*3), sy + c.dy*0.6 + 0.012*Math.sin(t*3+k), 1.0 + k*0.01);
+      c.mesh.rotation.z = THREE.MathUtils.degToRad(c.rz + 10*chaos*Math.sin(t*17+i)*(S.burst > 0 ? 1 : 0.3));
+      c.mesh.scale.setScalar(c.sc * 0.82 * (1 + 0.3*Math.exp(-age*6)*Math.sin(age*25)));
+      c.mat.opacity = Math.max(0, Math.min(1, c.a)); continue;
+    }
     const cz = Math.sin(c.ang)*rr*0.75, half = Math.tan(THREE.MathUtils.degToRad(camera.fov/2)) * (camera.position.z - cz) * camera.aspect;
     const lim = Math.max(0.05, half * 0.92 - 0.43 * c.mesh.scale.x);
     let cx = Math.cos(c.ang)*rr + c.dx*0.6 + j*Math.sin(t*43+i*3); if (S.burst <= 0) cx = Math.max(-lim, Math.min(lim, cx));
@@ -647,11 +665,29 @@ function tick(now) {
 
 // ---------------- 시작 ----------------
 const gate = document.getElementById('gate'), enterBtn = document.getElementById('enter');
-ready.then(() => { enterBtn.classList.add('ready'); }).catch(() => { document.querySelector('.gate p').textContent = '불러오기에 실패했어요. 새로고침해 주세요.'; });
+// ---------------- 인트로: 잡념이 머리 위로 쌓이고, 펑! ----------------
+S.intro = true;
+const INTRO_MSGS = ['과제 마감 10분 전', '읽씹 당함', '카톡 99+', '내일 1교시', '통장 잔고 0원', '교수님 메일 도착', '팀플 단톡 폭주', '부모님 부재중 3통'];
+const flashEl = document.getElementById('flash'); let introTimers = [];
+function clearCards() { for (const c of CARDS) { c.on = false; c.mesh.visible = false; c.a = 0; c.stack = null; } }
+function revealGate() { gate.classList.add('show'); }
+function calmDown() { S.stress = 0; S.count = 0; S.burst = 0; S.armed = true; S.lvl = -1; S.idle = 0; }
+function skipIntro() { introTimers.forEach(clearTimeout); introTimers = []; clearCards(); calmDown(); revealGate(); }
+function runIntro() {
+  const at = (ms, f) => introTimers.push(setTimeout(f, ms));
+  INTRO_MSGS.forEach((m, k) => at(700 + k * 520, () => push(m)));
+  const boom = 700 + INTRO_MSGS.length * 520;
+  at(boom + 1500, () => { clearCards(); calmDown(); });
+  at(boom + 1900, revealGate);
+}
+document.getElementById('skip').onclick = skipIntro;
+ready.then(() => { enterBtn.classList.add('ready'); runIntro(); }).catch(() => { document.querySelector('.gate .lead').textContent = '불러오기에 실패했어요. 새로고침해 주세요.'; revealGate(); });
 function enter(withSound) {
   if (withSound) { unlockAudio(); soundOn = true; }      // 기다리기 전에 바로 (휴대폰 규칙)
   sndBtn.textContent = soundOn ? '♪' : '×';
-  ready.then(() => { gate.style.opacity = 0; setTimeout(() => gate.remove(), 800); });
+  introTimers.forEach(clearTimeout); introTimers = []; clearCards(); calmDown();
+  S.intro = false; document.body.classList.remove('intro');
+  gate.style.opacity = 0; setTimeout(() => gate.remove(), 800);
 }
 enterBtn.onclick = () => enter(true);
 document.getElementById('enterQuiet').onclick = () => enter(false);
