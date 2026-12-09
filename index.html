@@ -90,7 +90,18 @@
   .send:active { transform:scale(.92); }
 
   body.intro .hud, body.intro .meter, body.intro .bottom, body.intro .narr, body.intro .readcap { opacity:0; pointer-events:none; }
-  body.intro:not(.loaded) .state, body.sheet .state { opacity:0; }
+  body.intro .state, body.sheet .state { opacity:0; }
+  .gate .opening { position:absolute; left:0; right:0; top:50%; transform:translateY(-62%); text-align:center; font-family:var(--disp);
+    font-size:30px; line-height:1.5; color:var(--text); text-shadow:0 2px 30px rgba(0,0,0,.7); opacity:0; filter:blur(8px); letter-spacing:.1em;
+    transition:opacity 1.6s, filter 1.6s, letter-spacing 2.4s; }
+  .gate .opening.in { opacity:1; filter:none; letter-spacing:.02em; }
+  .gate .opening.in.off { opacity:0; filter:blur(6px); transition-duration:.7s; }
+  .gate .count { position:absolute; left:20px; top:calc(var(--safe-t) + 56px); opacity:0; transform:translateY(10px); transition:opacity .6s, transform .6s; }
+  .gate .count.on { opacity:1; transform:none; }
+  .gate .count span { display:block; font-size:11px; font-weight:600; letter-spacing:.2em; color:var(--dim); }
+  .gate .count b { display:block; margin-top:6px; font-weight:800; font-size:clamp(84px, 27vw, 120px); line-height:.9; letter-spacing:-.05em;
+    color:var(--text); font-variant-numeric:tabular-nums; transition:color .3s, text-shadow .3s; }
+  .gate .count.hot b { color:var(--red); text-shadow:0 0 40px rgba(255,59,47,.45); }
 
   .flash { position:fixed; inset:0; z-index:9; pointer-events:none; opacity:0;
     background:radial-gradient(circle at 50% 42%, rgba(255,240,210,.9), rgba(255,59,47,.5) 35%, rgba(5,4,4,0) 70%); }
@@ -102,11 +113,11 @@
   .gate .course { position:absolute; top:calc(var(--safe-t) + 22px); left:20px; font-size:10px; font-weight:600; letter-spacing:.2em; color:var(--dim); }
   .gate .skip { position:absolute; top:calc(var(--safe-t) + 8px); right:8px; pointer-events:auto; background:none; border:0;
     color:var(--dim); font-size:12px; letter-spacing:.06em; padding:14px 12px; transition:opacity .4s; }
-  .gate .loader { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); text-align:center; font-size:11px;
+  .gate .loader { position:absolute; left:50%; top:calc(50% + 64px); transform:translateX(-50%); text-align:center; font-size:11px;
     letter-spacing:.24em; color:var(--dim); transition:opacity .6s; }
   .gate .loader .bar { width:120px; height:1px; margin:14px auto 0; background:var(--line); }
   .gate .loader i { display:block; height:100%; width:0; background:var(--gold); box-shadow:0 0 8px var(--gold); transition:width .2s; }
-  body.loaded .gate .loader { opacity:0; }
+  body.ready .gate .loader, body.loaded .gate .loader { opacity:0; }
 
   .hold { position:absolute; left:0; right:0; bottom:calc(var(--safe-b) + 46px); display:flex; flex-direction:column; align-items:center; gap:16px;
     opacity:0; transform:translateY(14px); transition:opacity .6s, transform .6s; }
@@ -208,6 +219,8 @@
   <div class="course">TOUCHDESIGNER · VIBE CODING</div>
   <button class="skip" id="skip">건너뛰기</button>
   <button class="pick" id="sndPick" type="button"><b>소리</b><span class="sw"></span></button>
+  <div class="opening" id="opening">천사백 년 동안,<br>고요했다.</div>
+  <div class="count" id="icount"><span>읽지 않은 알림</span><b id="icn">0</b></div>
   <div class="loader"><span>불러오는 중</span><div class="bar"><i id="load"></i></div></div>
   <div class="hold" id="hold">
     <div class="ring"><svg viewBox="0 0 120 120"><circle class="bgc" cx="60" cy="60" r="54"/><circle class="fgc" id="ring" cx="60" cy="60" r="54"/></svg><span>꾹</span></div>
@@ -716,7 +729,7 @@ function tick(now) {
     F.mat.userData.u.uD.value.set(sm(70 + 6*lag, 100, v), sm(30 + 6*lag, 70, v), t, burst);
     // 배지
     const B = BADGES[i];
-    const show = S.count > 0 && (v > 25 || S.burst > 0) && !rec && !(S.intro && IN.phase === 'sheet') ? 1 : 0;
+    const show = S.count > 0 && (v > 25 || S.burst > 0) && !rec && !S.intro ? 1 : 0;
     B.s += (show * lerp(0.13, 0.18, chaos) * (1 + 0.4 * burst) - B.s) * Math.min(1, dt * 6);
     B.sp.scale.setScalar(B.s); B.sp.visible = B.s > 0.01;
     B.sp.position.set(F.grp.position.x, F.baseY + 1.2, F.z - 0.2);
@@ -808,8 +821,8 @@ function introStep(dt) {
   if (IN.phase === 'storm') {
     if (IN.sent < SEQ.length && IN.t >= IN.next) {
       const c = push(SEQ[IN.sent++]); c.life = 99;
-      IN.next = IN.t + Math.max(0.16, 0.42 - IN.sent * 0.03);
-      if (S.burst > 1.7) { flashEl.classList.remove('on'); void flashEl.offsetWidth; flashEl.classList.add('on'); }
+      IN.next = IN.t + Math.max(0.14, 1.0 * Math.pow(0.7, IN.sent));   // 천천히 → 점점 빠르게
+      if (S.burst > 1.7) { IN.boomed = true; flashEl.classList.remove('on'); void flashEl.offsetWidth; flashEl.classList.add('on'); }
     }
     if (IN.sent >= SEQ.length && IN.t > IN.next + 0.9) { IN.phase = 'hold'; IN.peak = Math.max(S.stress, 40); holdEl.classList.add('on'); }
   } else if (IN.phase === 'hold') {
@@ -822,6 +835,14 @@ function introStep(dt) {
     on.slice(0, Math.max(0, on.length - keep)).forEach(c => { c.life = S.t - c.born; c.dy += 0.5; });
     if (S.stress <= 1.5) finishHold();
   }
+  // 고요 문장과 알림 숫자
+  opening.classList.toggle('off', IN.sent > 0 || IN.reveal || document.body.classList.contains('loaded'));
+  const target = IN.phase === 'storm' ? (IN.boomed ? 99 : S.count) : IN.phase === 'hold' ? Math.round(99 * S.stress / IN.peak) : 0;
+  IN.disp += (target - IN.disp) * Math.min(1, dt * (IN.boomed && IN.phase === 'storm' ? 4 : 10));
+  const shown = Math.round(IN.disp);
+  icn.textContent = shown >= 99 ? '99+' : shown;
+  icount.classList.toggle('on', (IN.phase === 'storm' && IN.sent > 0) || IN.phase === 'hold');
+  icount.classList.toggle('hot', shown >= 9);
 }
 const holdOn = e => {
   if (IN.phase !== 'hold' || (e.target && e.target.closest && e.target.closest('.skip'))) return;
@@ -833,8 +854,9 @@ addEventListener('keydown', e => { if (e.code === 'Space') holdOn(e); }); addEve
 addEventListener('contextmenu', e => { if (S.intro) e.preventDefault(); });
 document.getElementById('skip').onclick = () => { if (IN.reveal) return; holdOff(); S.stress = 0; S.burst = 0; clearCards(); revealGate(); };
 ready.then(() => {
-  document.body.classList.add('loaded'); enterBtn.classList.add('ready');
-  if (IN.phase === 'load') { IN.phase = 'storm'; IN.next = IN.t + 0.8; }
+  document.body.classList.add('ready'); enterBtn.classList.add('ready');
+  setTimeout(() => document.body.classList.add('loaded'), IN.reveal ? 0 : 2200);   // 고요 문장을 먼저 읽게
+  if (IN.phase === 'load') { IN.phase = 'storm'; IN.next = IN.t + 3.6; }
 }).catch(() => { document.body.classList.add('loaded'); document.querySelector('.gate .lead').textContent = '불러오기에 실패했어요. 새로고침해 주세요.'; revealGate(); });
 function enter(withSound) {
   if (withSound) { unlockAudio(); soundOn = true; }      // 기다리기 전에 바로 (휴대폰 규칙)
@@ -846,6 +868,8 @@ function enter(withSound) {
   });
 }
 window.__in = IN;
+const opening = document.getElementById('opening'), icount = document.getElementById('icount'), icn = document.getElementById('icn');
+IN.disp = 0; requestAnimationFrame(() => opening.classList.add('in'));
 let wantSound = true; const pick = document.getElementById('sndPick');
 pick.onclick = () => { wantSound = !wantSound; pick.classList.toggle('off', !wantSound); };
 // 처음 들어오면 규칙을 한 줄씩
