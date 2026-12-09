@@ -670,92 +670,127 @@ function tick(now) {
 
 // ---------------- 시작 ----------------
 const gate = document.getElementById('gate'), enterBtn = document.getElementById('enter');
-// ---------------- 인트로: 각자의 잡념을 보내는 사람들과 과열되는 보살 ----------------
+// ---------------- 인트로: 각자의 잡념 → 과열 → 버럭 → 다시, 사유 중 (카메라 연출) ----------------
 S.intro = true;
-const INK = '#f1ebe0', GD = '#c9a24a', RD = '#e8312a';
+const INK = '#f1ebe0', GD = '#c9a24a', RD = '#e8312a', BG = '#070605';
 const svgNS = 'http://www.w3.org/2000/svg', flashEl = document.getElementById('flash');
 const isvg = document.getElementById('introSvg');
-const st = `fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"`;
-const person = (id, x, y, body, eyes, extra) => `<g id="${id}" transform="translate(${x} ${y})"><g class="jump">${body}
-  <g class="eo">${eyes[0]}</g><g class="ec" opacity="0">${eyes[1]}</g>
-  <text class="ex" x="${eyes[2]}" y="${eyes[3]}" fill="${GD}" font-size="22" font-weight="800" text-anchor="middle" opacity="0">!</text>
+const L = (w = 1.8, c = INK) => `fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
+const F = (c = INK) => `fill="${c}"`;
+// 사람: 몸 + 눈(뜬/감은) + 놀람 표시 + 스트레스 아이콘 + 한숨
+const person = (id, x, y, s, body, eye, head, extra) => `<g id="${id}" transform="translate(${x} ${y}) scale(${s})"><g class="jump">${body}
+  <g class="eo">${eye[0]}</g><g class="ec" opacity="0">${eye[1]}</g>
+  <text class="ex" x="${head[0]}" y="${head[1] - 16}" fill="${GD}" font-size="20" font-weight="800" text-anchor="middle" opacity="0">!</text>
   <g class="stress">${extra}</g>
-  <text class="sigh" x="${eyes[2] + 14}" y="${eyes[3] + 6}" fill="${GD}" font-size="11" opacity="0">후—</text></g></g>`;
-const dots = (a, b, y) => `<circle cx="${a}" cy="${y}" r="1.8" fill="${INK}"/><circle cx="${b}" cy="${y}" r="1.8" fill="${INK}"/>`;
-const shut = (a, b, y) => `<path ${st} stroke-width="1.6" d="M${a-3} ${y} q3 3 6 0 M${b-3} ${y} q3 3 6 0"/>`;
+  <text class="sigh" x="${head[0] + 12}" y="${head[1] - 8}" fill="${GD}" font-size="9" opacity="0">후—</text></g></g>`;
 isvg.innerHTML = `
-<text id="cap" x="195" y="758" text-anchor="middle" fill="${GD}" font-size="15" font-weight="600" opacity="0"></text>
-<g id="scene">
+<g id="world">
  <g id="ripples"></g>
- <g id="bodhi" transform="translate(195 350)"><g id="bb">
-  <ellipse cx="0" cy="78" rx="54" ry="9" ${st}/>
-  <path ${st} d="M14 70 Q16 84 38 84 Q44 80 36 76 M-40 74 Q-48 60 -36 52 Q-20 64 0 56 Q20 64 36 52 Q48 60 40 74"/>
-  <path fill="${INK}" d="M-26 -14 Q-64 -4 -62 22 L-52 70 Q0 82 52 70 L60 22 Q62 -4 26 -14 Z"/>
-  <path fill="none" stroke="#070605" stroke-width="1.6" stroke-linecap="round" d="M-40 30 Q-34 50 -38 68 M-14 34 Q-10 54 -14 74 M14 34 Q18 54 14 74 M40 30 Q44 50 40 68"/>
-  <path fill="${INK}" stroke="#070605" stroke-width="2" stroke-linejoin="round" d="M-62 0 Q-24 -14 30 -12 Q46 -10 44 -1 Q20 6 -56 14 Q-70 10 -62 0 Z"/>
-  <path ${st} stroke="#070605" stroke-width="1.6" d="M40 -6 l5 -2 M40 -2 l5 0"/>
-  <path ${st} d="M-10 -92 Q-30 -88 -30 -66 Q-28 -40 -24 -14 M10 -92 Q30 -88 30 -66 Q28 -40 24 -14"/>
-  <path ${st} d="M28 -80 Q42 -46 24 -16 q-6 4 -10 -2"/>
-  <path id="armA" ${st} stroke-width="2.6" d="M-28 -80 Q-50 -50 -54 -14 Q-40 -64 -16 -104 l2 -9"/>
+ <path ${L(1, 'rgba(201,162,74,.35)')} d="M-200 780 L600 780"/>
+ <g id="bodhi" transform="translate(195 380)"><g id="bb">
+  <ellipse cx="0" cy="78" rx="54" ry="9" ${L(2)}/>
+  <path ${L(2)} d="M14 70 Q16 84 38 84 Q44 80 36 76 M-40 74 Q-48 60 -36 52 Q-20 64 0 56 Q20 64 36 52 Q48 60 40 74"/>
+  <path ${F()} d="M-26 -14 Q-64 -4 -62 22 L-52 70 Q0 82 52 70 L60 22 Q62 -4 26 -14 Z"/>
+  <path ${L(1.5, BG)} d="M-40 30 Q-34 50 -38 68 M-14 34 Q-10 54 -14 74 M14 34 Q18 54 14 74 M40 30 Q44 50 40 68"/>
+  <path ${F()} stroke="${BG}" stroke-width="2" stroke-linejoin="round" d="M-62 0 Q-24 -14 30 -12 Q46 -10 44 -1 Q20 6 -56 14 Q-70 10 -62 0 Z"/>
+  <path ${L(1.5, BG)} d="M40 -6 l5 -2 M40 -2 l5 0"/>
+  <path ${L(2)} d="M-10 -92 Q-30 -88 -30 -66 Q-28 -40 -24 -14 M10 -92 Q30 -88 30 -66 Q28 -40 24 -14"/>
+  <path ${F(GD)} d="M-24 -86 Q0 -78 24 -86 L22 -80 Q0 -72 -22 -80 Z"/>
+  <path ${L(2)} d="M28 -80 Q42 -46 24 -16 q-6 4 -10 -2"/>
+  <path id="armA" ${L(2.4)} d="M-28 -80 Q-50 -50 -54 -14 Q-40 -64 -16 -104 l2 -9"/>
   <g id="headG" transform="translate(0 -126) scale(0.9)">
    <circle id="faceRed" r="36" fill="${RD}" opacity="0"/>
-   <circle r="36" ${st}/>
-   <path d="M-30 -18 Q-29 -42 -19 -50 Q-13 -38 0 -38 Q13 -38 19 -50 Q29 -42 30 -18 Q15 -26 0 -26 Q-15 -26 -30 -18 Z" fill="${INK}"/>
-   <path ${st} d="M-38 2 q-6 4 0 10 M38 2 q6 4 0 10"/>
-   <path id="eyeL" ${st} d="M-17 5 Q-11 10 -5 5"/><path id="eyeR" ${st} d="M5 5 Q11 10 17 5"/>
-   <path id="browL" ${st} d="M-19 -8 L-5 -3" opacity="0"/><path id="browR" ${st} d="M19 -8 L5 -3" opacity="0"/>
-   <path id="mouth" ${st} d="M-8 20 Q0 26 8 20"/>
-   <circle cx="-22" cy="16" r="5" fill="${RD}" opacity=".35" id="blushL"/><circle cx="22" cy="16" r="5" fill="${RD}" opacity=".35" id="blushR"/>
-   <g id="steam" opacity="0"><path ${st} stroke="${RD}" d="M-22 -58 q-6 -7 0 -14 q6 -7 0 -14 M0 -62 q-6 -7 0 -14 q6 -7 0 -14 M22 -58 q-6 -7 0 -14 q6 -7 0 -14"/></g>
+   <circle r="36" ${L(2.2)}/>
+   <path ${F()} d="M-30 -18 Q-29 -42 -19 -50 Q-13 -38 0 -38 Q13 -38 19 -50 Q29 -42 30 -18 Q15 -26 0 -26 Q-15 -26 -30 -18 Z"/>
+   <path ${L(2)} d="M-38 2 q-6 4 0 10 M38 2 q6 4 0 10"/>
+   <path id="eyeL" ${L(2)} d="M-17 5 Q-11 10 -5 5"/><path id="eyeR" ${L(2)} d="M5 5 Q11 10 17 5"/>
+   <path id="browL" ${L(2)} d="M-19 -8 L-5 -3" opacity="0"/><path id="browR" ${L(2)} d="M19 -8 L5 -3" opacity="0"/>
+   <path id="mouth" ${L(2)} d="M-8 20 Q0 26 8 20"/>
+   <circle cx="-22" cy="16" r="5" fill="${RD}" opacity=".3"/><circle cx="22" cy="16" r="5" fill="${RD}" opacity=".3"/>
+   <g id="steam" opacity="0"><path ${L(2, RD)} d="M-22 -58 q-6 -7 0 -14 q6 -7 0 -14 M0 -62 q-6 -7 0 -14 q6 -7 0 -14 M22 -58 q-6 -7 0 -14 q6 -7 0 -14"/></g>
   </g>
  </g>
- <g id="bang" opacity="0"><text x="70" y="-150" fill="${RD}" font-size="34" font-weight="900">!!</text></g>
+ <g id="bang" opacity="0"><text x="58" y="-150" fill="${RD}" font-size="34" font-weight="900">!!</text><path ${L(2.4, RD)} d="M-70 -200 l-14 -14 M-80 -168 l-20 -4 M70 -196 l14 -14 M84 -120 l18 -2"/></g>
  </g>
- <g id="pile" transform="translate(0 -172)"></g>
- ${person('pA', 62, 520, `
-  <path d="M5 -36 Q4 -52 18 -52 Q33 -52 32 -36 Q26 -45 18 -43 Q10 -45 5 -36 Z" fill="${INK}"/><circle cx="18" cy="-36" r="13" ${st}/>
-  <path ${st} d="M18 -23 L18 12 M18 -12 L42 2 M18 12 L44 12 L44 36 M4 14 L4 40 M-6 14 L22 14"/>
-  <path ${st} d="M40 0 L66 0 L70 -18 L46 -18 Z M36 0 L72 0"/>`, [dots(13, 24, -36), shut(13, 24, -36), 18, -60],
-  `<path fill="${GD}" d="M36 -46 q4 6 0 9 q-4 -3 0 -9 Z"/><path ${st} stroke="${GD}" stroke-width="1.4" d="M-4 -56 l5 4 M-8 -46 l6 1"/>`)}
- ${person('pB', 300, 470, `
-  <circle cx="10" cy="-58" r="7" fill="${INK}"/><path d="M-3 -40 Q-3 -55 10 -55 Q23 -55 23 -40 Q16 -48 10 -47 Q4 -48 -3 -40 Z" fill="${INK}"/><circle cx="10" cy="-38" r="13" ${st}/>
-  <path ${st} d="M10 -25 L10 25 M10 25 L0 62 M10 25 L20 62 M10 -14 L-8 4 L-6 -6 M10 -14 L30 2 L32 14"/>
-  <rect class="phone" x="-12" y="-14" width="9" height="15" rx="2" ${st} stroke-width="1.8"/>
-  <path ${st} stroke-width="1.8" d="M28 14 L38 14 L36 28 L30 28 Z"/>`, [dots(5, 15, -38), shut(5, 15, -38), 10, -62],
-  `<path ${st} stroke="${GD}" stroke-width="1.4" d="M-6 -70 q6 -8 14 -2 q6 -8 14 0 q8 0 4 8 M-2 -66 l6 3 l-2 -6 l6 4"/>`)}
- ${person('pC', 64, 690, `
-  <path d="M-2 -18 Q-6 -32 8 -34 Q22 -34 22 -20 Q14 -27 8 -25 Q2 -26 -2 -18 Z" fill="${INK}"/><circle cx="10" cy="-18" r="12" ${st}/>
-  <path ${st} d="M22 -10 Q60 -12 112 -8 M112 -8 Q124 -10 132 -20 M112 -4 L140 -4 M18 -4 L-6 2 L-14 -2"/>
-  <rect class="phone" x="-24" y="-12" width="9" height="14" rx="2" ${st} stroke-width="1.8"/>`, [dots(5, 15, -18), shut(5, 15, -18), 10, -40],
-  `<text x="26" y="-34" fill="${GD}" font-size="11" font-weight="700">z</text><text x="34" y="-42" fill="${GD}" font-size="9" font-weight="700">z</text>`)}
- ${person('pD', 296, 690, `
-  <path d="M-6 -60 Q-6 -76 8 -76 Q22 -76 22 -60 L24 -44 Q14 -52 8 -50 Q2 -52 -8 -44 Z" fill="${INK}"/><circle cx="8" cy="-58" r="13" ${st}/>
-  <path ${st} d="M8 -45 Q2 -20 6 0 L44 0 M6 0 Q28 -30 40 -26 L40 0 M10 -36 Q20 -30 30 -36"/>
-  <rect class="phone" x="26" y="-48" width="9" height="15" rx="2" ${st} stroke-width="1.8"/>`, [dots(3, 13, -58), shut(3, 13, -58), 8, -82],
-  `<path ${st} stroke="${GD}" stroke-width="1.4" d="M-16 -96 q-2 -10 10 -10 q4 -8 14 -4 q10 -2 10 8 q6 4 0 8 Z M-8 -82 l-2 6 M2 -82 l-2 6 M12 -82 l-2 6"/>`)}
-</g>`;
+ ${person('pA', 70, 590, 1, `
+  <path ${L(1.6)} d="M-22 -38 L6 -38 M-20 -38 L-22 0 M4 -38 L6 0 M-22 -38 L-27 -80 M14 -56 L74 -56 M68 -56 L68 0"/>
+  <path ${F(GD)} d="M-14 -50 L20 -48 L22 -40 L22 -2 L13 -2 L13 -38 L-14 -36 Z"/>
+  <ellipse cx="22" cy="-1" rx="7" ry="3" ${F()}/>
+  <path ${F()} d="M-16 -50 Q-24 -82 -4 -97 Q8 -101 15 -92 Q10 -70 12 -50 Z"/>
+  <path ${L(1.8)} d="M6 -86 Q18 -78 22 -70 L34 -61"/>
+  <path ${L(3)} d="M26 -59 L54 -59 M52 -59 L62 -84"/>
+  <circle cx="16" cy="-107" r="9" ${L(1.8)}/>
+  <path ${F()} d="M6 -110 Q8 -122 19 -119 Q28 -115 26 -105 Q19 -112 11 -104 Q8 -107 6 -110 Z"/>`,
+  [`<circle cx="21" cy="-106" r="1.5" ${F()}/>`, `<path ${L(1.3)} d="M19 -106 q2 2 4 0"/>`], [16, -122],
+  `<path ${F(GD)} d="M30 -118 q4 6 0 9 q-4 -3 0 -9 Z"/><path ${L(1.2, GD)} d="M-4 -118 l5 4 M-8 -108 l6 1"/>`)}
+ ${person('pB', 300, 590, 1, `
+  <path ${L(1.8)} d="M-4 -62 L-7 -2 M4 -62 L9 -2"/>
+  <ellipse cx="-8" cy="-1" rx="6" ry="3" ${F()}/><ellipse cx="11" cy="-1" rx="6" ry="3" ${F()}/>
+  <path ${F()} d="M-14 -128 Q-19 -100 -17 -58 L17 -58 Q19 -100 14 -128 Q0 -134 -14 -128 Z"/>
+  <path ${L(1.2, BG)} d="M0 -126 L0 -60 M-8 -96 L-3 -96"/>
+  <path ${F(GD)} d="M-9 -131 Q0 -127 9 -131 L9 -124 Q0 -120 -9 -124 Z M4 -124 L10 -104 L5 -104 Z"/>
+  <path ${L(1.8)} d="M-12 -122 Q-22 -100 -18 -86"/><path ${L(1.6)} d="M-24 -88 L-13 -88 L-15 -76 L-22 -76 Z"/>
+  <path ${L(1.8)} d="M12 -122 Q24 -110 16 -134"/>
+  <rect class="phone" x="10" y="-146" width="7" height="11" rx="1.5" ${L(1.4)} transform="rotate(-15 13 -140)"/>
+  <g transform="rotate(14 0 -142)"><circle cx="0" cy="-143" r="9" ${L(1.8)}/>
+  <path ${F()} d="M-10 -142 Q-11 -155 0 -155 Q11 -155 10 -142 L10 -135 Q6 -147 0 -147 Q-6 -147 -10 -135 Z"/></g>`,
+  [`<circle cx="5" cy="-140" r="1.5" ${F()}/>`, `<path ${L(1.3)} d="M3 -140 q2 2 4 0"/>`], [0, -158],
+  `<path ${L(1.2, GD)} d="M-14 -170 q6 -8 14 -2 q6 -8 14 0 q8 0 4 8 M-10 -166 l6 3 l-2 -6 l6 4"/>`)}
+ ${person('pC', 108, 742, 1, `
+  <path ${L(1, 'rgba(201,162,74,.5)')} d="M-72 2 L74 2"/>
+  <path ${F()} d="M-64 -2 Q-68 -16 -55 -19 Q-46 -19 -44 -11 Q-52 -13 -58 -2 Z"/>
+  <circle cx="-52" cy="-9" r="9" ${L(1.8)}/>
+  <path ${F()} d="M-43 -15 L-6 -16 L-4 0 L-43 0 Z"/>
+  <path ${F(GD)} d="M-6 -16 L20 -36 L27 -29 L4 0 L-4 0 Z"/>
+  <path ${L(1.8)} d="M23 -33 L42 -4 M42 -4 L50 -4"/>
+  <path ${L(1.8)} d="M-36 -12 L-44 -34 L-50 -38 M-30 -12 L-36 -34 L-46 -40"/>
+  <rect class="phone" x="-58" y="-46" width="12" height="7" rx="1.5" ${L(1.4)}/>`,
+  [`<circle cx="-49" cy="-12" r="1.5" ${F()}/>`, `<path ${L(1.3)} d="M-51 -12 q2 2 4 0"/>`], [-52, -26],
+  `<text x="-36" y="-56" fill="${GD}" font-size="11" font-weight="700">z</text><text x="-27" y="-64" fill="${GD}" font-size="9" font-weight="700">z</text>`)}
+ ${person('pD', 286, 742, 1, `
+  <path ${F(GD)} d="M-12 -2 Q-16 -40 0 -54 Q14 -58 22 -48 Q30 -30 26 -2 Z"/>
+  <path ${F()} d="M12 -10 Q18 -44 34 -42 Q44 -40 42 -4 L34 -4 Q34 -30 28 -30 Q22 -24 20 -6 Z"/>
+  <ellipse cx="44" cy="-2" rx="7" ry="3" ${F()}/>
+  <path ${L(1.8)} d="M8 -46 Q24 -40 36 -34"/>
+  <rect class="phone" x="30" y="-46" width="7" height="11" rx="1.5" ${L(1.4)} transform="rotate(20 33 -40)"/>
+  <g transform="rotate(24 8 -64)"><circle cx="8" cy="-64" r="9" ${L(1.8)}/>
+  <path ${F()} d="M-3 -62 Q-4 -76 8 -76 Q20 -76 19 -62 L20 -48 Q14 -58 8 -58 Q2 -58 -4 -48 Z"/></g>`,
+  [`<circle cx="14" cy="-60" r="1.5" ${F()}/>`, `<path ${L(1.3)} d="M12 -60 q2 2 4 0"/>`], [8, -82],
+  `<path ${L(1.2, GD)} d="M-12 -100 q-2 -10 10 -10 q4 -8 14 -4 q10 -2 10 8 q6 4 0 8 Z M-4 -86 l-2 6 M6 -86 l-2 6 M16 -86 l-2 6"/>`)}
+</g>
+<text id="cap" x="195" y="752" text-anchor="middle" fill="${GD}" font-size="15" font-weight="600" opacity="0"></text>`;
 const $ = id => document.getElementById(id);
 const PEOPLE = [
-  { g: $('pA'), from: [62 + 58, 520 - 14], msgs: ['과제 마감 10분 전', '팀플 단톡 폭주'] },
-  { g: $('pB'), from: [300 - 8, 470 - 8], msgs: ['교수님 메일 도착', '읽씹 당함'] },
-  { g: $('pC'), from: [64 - 20, 690 - 6], msgs: ['카톡 99+', '내일 1교시'] },
-  { g: $('pD'), from: [296 + 30, 690 - 42], msgs: ['통장 잔고 0원', '부모님 부재중 3통'] }];
-const ORDER = [0, 1, 2, 3, 1, 0, 3, 2];
-const SENDS = ORDER.map((p, k) => ({ p, text: PEOPLE[p].msgs[k < 4 ? 0 : 1], t: 1.6 + k * 0.45 }));
-const CAPS = [[0.2, '모두 각자의 잡념이 있다'], [1.5, '그 잡념을, 보살에게 보낸다'], [3.9, '보살이 과열된다'], [5.55, ''], [6.6, '깜짝 놀라, 모두 휴대폰을 내려놓는다'], [8.0, '다시, 사유 중']];
-const BOOM = 5.5, CALM = 7.4, REVEAL = 9.4;
-const bubbles = [];
+  { g: $('pA'), from: [70 + 58, 590 - 84], head: [86, 483] },
+  { g: $('pB'), from: [300 + 14, 590 - 146], head: [300, 446] },
+  { g: $('pC'), from: [108 - 52, 742 - 46], head: [56, 730] },
+  { g: $('pD'), from: [286 + 33, 742 - 46], head: [292, 676] }];
+// 보내기: 처음엔 한 명씩 클로즈업, 그다음 모두가 동시에
+const SENDS = [[0, '과제 마감 10분 전', 0.55], [1, '교수님 메일 도착', 1.75], [2, '카톡 99+', 2.95], [3, '통장 잔고 0원', 4.1],
+  [0, '팀플 단톡 폭주', 5.0], [1, '읽씹 당함', 5.25], [2, '내일 1교시', 5.5], [3, '부모님 부재중 3통', 5.75],
+  [1, '알바 대타 구함', 6.2], [0, '아직 아무것도 안 함', 6.45], [3, '월세 내는 날', 6.7], [2, '단톡 300+', 6.95]].map(([p, text, t], k) => ({ p, text, t, k }));
+const BOOM = 7.7, CALM = 9.5, REVEAL = 11.4;
+// 카메라 키프레임: [시간, x, y, 줌]
+const CAM = [[0, 86, 540, 2.5], [0.95, 92, 530, 2.6], [1.3, 300, 500, 2.5], [2.15, 302, 492, 2.6], [2.5, 104, 706, 2.3], [3.35, 110, 702, 2.35],
+  [3.7, 300, 690, 2.4], [4.5, 296, 686, 2.45], [5.3, 195, 470, 1.0], [5.9, 195, 440, 1.02], [7.6, 195, 282, 1.9],
+  [7.82, 195, 400, 0.92], [9.3, 195, 410, 1.0], [10.9, 195, 330, 1.3], [11.6, 195, 400, 1.25], [99, 195, 400, 1.25]];
+const CAPS = [[0.1, '모두 각자의 잡념이 있다'], [4.6, '그 잡념을, 보살에게 보낸다'], [6.15, '보살이 과열된다'], [7.65, ''], [8.4, '깜짝 놀라, 모두 휴대폰을 내려놓는다'], [10.0, '다시, 사유 중'], [REVEAL - 0.2, '']];
+const smooth = x => x * x * x * (x * (6 * x - 15) + 10);
+function camAt(t) {
+  let i = 0; while (i < CAM.length - 2 && t > CAM[i + 1][0]) i++;
+  const a = CAM[i], b = CAM[i + 1], u = smooth(Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0]))));
+  return [a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u, Math.exp(Math.log(a[3]) + (Math.log(b[3]) - Math.log(a[3])) * u)];
+}
 function mkBubble(text) {
-  const g = document.createElementNS(svgNS, 'g');
-  const w = text.length * 11 + 30;
-  g.innerHTML = `<rect x="${-w/2}" y="-12" width="${w}" height="24" rx="12" fill="#0e0c0a" stroke="${GD}" stroke-width="1.2"/>
-    <circle cx="${-w/2 + 12}" cy="0" r="3.2" fill="${RD}"/><text x="${-w/2 + 21}" y="4.5" fill="${INK}" font-size="11.5" font-weight="600">${text}</text>`;
-  $('scene').appendChild(g); return g;
+  const g = document.createElementNS(svgNS, 'g'), w = text.length * 10.5 + 30;
+  g.innerHTML = `<rect x="${-w/2}" y="-12" width="${w}" height="24" rx="12" fill="#100d0a" stroke="${GD}" stroke-width="1.2"/>
+    <circle cx="${-w/2 + 12}" cy="0" r="3.2" fill="${RD}"/><text x="${-w/2 + 21}" y="4.2" fill="${INK}" font-size="11" font-weight="600">${text}</text>`;
+  $('world').appendChild(g); return g;
 }
 const easeOut = x => 1 - Math.pow(1 - x, 3);
-const IN = { t0: performance.now(), reveal: false, done: false, skip: false, cap: '' };
+const IN = { t0: performance.now(), reveal: false, done: false, cap: '', capA: 0 };
 function revealGate() { if (!IN.reveal) { IN.reveal = true; gate.classList.add('show'); } }
-function finishIntro() { IN.skip = true; IN.t0 = performance.now() - CALM * 1000 - 1600; }
+function finishIntro() { IN.t0 = performance.now() - (CALM + 1.2) * 1000; }
 function calmDown() { S.stress = 0; S.count = 0; S.burst = 0; S.armed = true; S.lvl = -1; S.idle = 0; }
 function clearCards() { for (const c of CARDS) { c.on = false; c.mesh.visible = false; c.a = 0; c.stack = null; } }
 const ripples = [];
@@ -764,71 +799,75 @@ function introFrame(now) {
   const t = (now - IN.t0) / 1000;
   // 자막
   let cap = ''; for (const [ct, s] of CAPS) if (t >= ct) cap = s;
-  if (cap !== IN.cap) { IN.cap = cap; $('cap').textContent = cap; $('cap').setAttribute('opacity', 0); }
-  $('cap').setAttribute('opacity', Math.min(1, +$('cap').getAttribute('opacity') + 0.06));
-  $('cap').setAttribute('fill', t > 3.9 && t < CALM ? RD : GD);
-  // 보내기: 휴대폰에서 보살 머리 위로
+  if (cap !== IN.cap) { IN.cap = cap; $('cap').textContent = cap; IN.capA = 0; }
+  IN.capA = Math.min(1, IN.capA + 0.05); $('cap').setAttribute('opacity', IN.capA);
+  $('cap').setAttribute('fill', t > 6.1 && t < BOOM ? RD : GD);
+  // 보내기
   let landed = 0;
-  SENDS.forEach((s, k) => {
+  SENDS.forEach(s => {
     if (t < s.t) return;
     if (!s.g) s.g = mkBubble(s.text);
-    const u = Math.min(1, (t - s.t) / 0.7), e = easeOut(u);
-    const [x0, y0] = PEOPLE[s.p].from, x1 = 195 + ((k % 2) ? 8 : -8), y1 = 172 - k * 18;
-    let x = x0 + (x1 - x0) * e, y = y0 + (y1 - y0) * e - Math.sin(u * Math.PI) * 60, r = (1 - e) * 20 * (x0 < 195 ? -1 : 1) + (k % 2 ? 4 : -4);
+    const fly = s.k < 4 ? 1.1 : 0.75;              // 클로즈업 때는 잠깐 떠올랐다가 위로
+    const hold = s.k < 4 ? 0.35 : 0;
+    const [x0, y0] = PEOPLE[s.p].from, pop = Math.min(1, (t - s.t) / 0.25);
+    const u = Math.max(0, Math.min(1, (t - s.t - hold) / fly)), e = easeOut(u);
+    const x1 = 195 + (s.k % 2 ? 7 : -7), y1 = 236 - s.k * 15;
+    const px = (x0 < 195 ? -1 : 1) * 22 * easeOut(pop);
+    let x = x0 + px + (x1 - x0 - px) * e, y = y0 - 58 * easeOut(pop) + (y1 - (y0 - 58)) * e - Math.sin(u * Math.PI) * 70;
+    let r = (1 - e) * 14 * (x0 < 195 ? -1 : 1) + (s.k % 2 ? 4 : -4), sc = 0.6 + 0.4 * easeOut(pop);
     if (u >= 1) landed++;
-    if (t > BOOM) { const b = t - BOOM, dir = (k % 2 ? 1 : -1) * (1 + k * 0.3); x += dir * b * 260; y += -b * 300 + b * b * 900; r += dir * b * 300; }
-    s.g.setAttribute('transform', `translate(${x} ${y}) rotate(${r})`);
+    if (t > BOOM) { const b = t - BOOM, dir = (s.k % 2 ? 1 : -1) * (1 + (s.k % 5) * 0.3); x += dir * b * 280; y += -b * 320 + b * b * 900; r += dir * b * 320; }
+    s.g.setAttribute('transform', `translate(${x} ${y}) rotate(${r}) scale(${sc})`);
     s.g.setAttribute('opacity', t > BOOM ? Math.max(0, 1 - (t - BOOM) * 1.2) : Math.min(1, (t - s.t) * 6));
-    // 보내는 사람: 휴대폰을 톡
-    const ph = PEOPLE[s.p].g.querySelector('.jump');
-    if (t - s.t < 0.25) ph.setAttribute('transform', `translate(0 ${-3 * Math.sin((t - s.t) / 0.25 * Math.PI)})`);
+    const j = PEOPLE[s.p].g.querySelector('.jump'), d = t - s.t;   // 보낼 때 몸을 살짝 튕김
+    if (d < 0.3) j.setAttribute('transform', `translate(0 ${-4 * Math.sin(d / 0.3 * Math.PI)})`);
   });
   // 보살의 열
-  let heat = t < BOOM ? landed / SENDS.length : t < CALM ? 1 : Math.max(0, 1 - (t - CALM) / 1.4);
-  const angry = t >= BOOM - 0.15 && t < CALM;
-  $('faceRed').setAttribute('opacity', heat * 0.75);
+  const heat = t < BOOM ? landed / SENDS.length : t < CALM ? 1 : Math.max(0, 1 - (t - CALM) / 1.3);
+  const angry = t >= BOOM - 0.1 && t < CALM;
+  $('faceRed').setAttribute('opacity', heat * 0.78);
   $('steam').setAttribute('opacity', Math.max(0, heat * 1.6 - 0.6) * (0.6 + 0.4 * Math.sin(t * 12)));
   $('steam').setAttribute('transform', `translate(0 ${-((t * 30) % 10)})`);
-  const shake = heat > 0.6 ? (heat - 0.6) * 6 * Math.sin(t * 50) : 0;
-  const lean = t < BOOM ? heat * -10 : angry ? 4 : heat * -10;
-  const grow = angry ? 1 + 0.12 * Math.max(0, 1 - (t - BOOM) * 1.5) + 0.06 : 1;
-  $('bb').setAttribute('transform', `translate(${shake} 0) rotate(${lean} 0 0) scale(${grow})`);
-  const s1 = 26 - heat * 10, frown = heat > 0.55;
-  $('mouth').setAttribute('d', angry ? 'M-12 16 Q0 4 12 16 Q0 34 -12 16 Z' : frown ? `M-9 ${24} Q0 ${18 - heat * 2} 9 ${24}` : `M-8 20 Q0 ${s1} 8 20`);
+  const shake = heat > 0.5 && !angry ? (heat - 0.5) * 7 * Math.sin(t * 52) : 0;
+  const lean = angry ? 3 : heat * -9;
+  const grow = angry ? 1.06 + 0.14 * Math.max(0, 1 - (t - BOOM) * 1.6) : 1;
+  $('bb').setAttribute('transform', `translate(${shake} 0) rotate(${lean}) scale(${grow})`);
+  $('mouth').setAttribute('d', angry ? 'M-12 16 Q0 4 12 16 Q0 34 -12 16 Z' : heat > 0.55 ? `M-9 24 Q0 ${17 - heat * 2} 9 24` : `M-8 20 Q0 ${26 - heat * 10} 8 20`);
   $('mouth').setAttribute('fill', angry ? RD : 'none');
   $('eyeL').setAttribute('d', angry ? 'M-18 2 L-6 7' : heat > 0.3 ? 'M-17 6 L-5 6' : 'M-17 5 Q-11 10 -5 5');
   $('eyeR').setAttribute('d', angry ? 'M18 2 L6 7' : heat > 0.3 ? 'M5 6 L17 6' : 'M5 5 Q11 10 17 5');
-  const bo = Math.max(0, (heat - 0.35) * 2) * (angry ? 1 : 0.8);
-  $('browL').setAttribute('opacity', bo); $('browR').setAttribute('opacity', bo);
+  const bo = Math.max(0, (heat - 0.35) * 2); $('browL').setAttribute('opacity', bo); $('browR').setAttribute('opacity', bo);
   $('armA').setAttribute('d', angry ? 'M-28 -80 Q-56 -100 -60 -138 M-60 -138 l-6 -5 m6 5 l3 -8 m-3 8 l-8 1' : 'M-28 -80 Q-50 -50 -54 -14 Q-40 -64 -16 -104 l2 -9');
   $('bang').setAttribute('opacity', angry && (t - BOOM) < 1.3 ? 1 : 0);
-  // 펑!
   if (t >= BOOM && !IN.boomed) { IN.boomed = true; flashEl.classList.remove('on'); void flashEl.offsetWidth; flashEl.classList.add('on'); navigator.vibrate && navigator.vibrate([40, 30, 90]); }
   // 사람들: 깜짝 → 진정
   PEOPLE.forEach((P, i) => {
-    const g = P.g, j = g.querySelector('.jump');
-    const since = t - (BOOM + 0.08 + i * 0.05);
-    if (since > 0 && since < 0.5) j.setAttribute('transform', `translate(0 ${-16 * Math.sin(since / 0.5 * Math.PI)})`);
+    const g = P.g, j = g.querySelector('.jump'), since = t - (BOOM + 0.1 + i * 0.06);
+    if (since > 0 && since < 0.55) j.setAttribute('transform', `translate(0 ${-18 * Math.sin(since / 0.55 * Math.PI)})`);
     g.querySelector('.ex').setAttribute('opacity', since > 0 && t < CALM ? 1 : 0);
-    const calm = t > CALM - 0.6 + i * 0.15;
+    const calm = t > CALM - 0.4 + i * 0.15;
     g.querySelector('.eo').setAttribute('opacity', calm ? 0 : 1); g.querySelector('.ec').setAttribute('opacity', calm ? 1 : 0);
     g.querySelector('.stress').setAttribute('opacity', since > 0 ? 0 : 1);
     g.querySelector('.sigh').setAttribute('opacity', calm && t < REVEAL ? Math.min(1, (t - CALM) * 2) : 0);
-    const ph = g.querySelector('.phone'); if (ph) ph.setAttribute('opacity', since > 0.1 ? Math.max(0.15, 1 - (since - 0.1) * 3) : 1);
+    const ph = g.querySelector('.phone'); if (ph) ph.setAttribute('opacity', since > 0.1 ? Math.max(0.12, 1 - (since - 0.1) * 3) : 1);
   });
   // 목탁: 똑 · 똑 · 똑
   [0, 0.55, 1.1].forEach((d, k) => { const kt = CALM + d; if (t >= kt && !ripples[k]) {
-    const c = document.createElementNS(svgNS, 'circle'); c.setAttribute('cx', 195); c.setAttribute('cy', 270); c.setAttribute('fill', 'none'); c.setAttribute('stroke', GD); c.setAttribute('stroke-width', 1.5);
-    $('ripples').appendChild(c); ripples[k] = { c, t: kt };
-    const tx = document.createElementNS(svgNS, 'text'); tx.textContent = '똑.'; tx.setAttribute('x', 250 + k * 26); tx.setAttribute('y', 152 - k * 8); tx.setAttribute('fill', GD); tx.setAttribute('font-size', 16); tx.setAttribute('font-family', 'Song Myung, serif');
-    $('ripples').appendChild(tx); ripples[k].tx = tx; } });
-  ripples.forEach(r => { if (!r) return; const a = t - r.t; r.c.setAttribute('r', 40 + a * 150); r.c.setAttribute('opacity', Math.max(0, 1 - a / 1.2)); r.tx.setAttribute('opacity', Math.max(0, 1 - Math.max(0, a - 0.8) / 1.2)); });
-  // 마무리: 장면을 위로 올리고 안내 등장
+    const c = document.createElementNS(svgNS, 'circle'); c.setAttribute('cx', 195); c.setAttribute('cy', 300); c.setAttribute('fill', 'none'); c.setAttribute('stroke', GD); c.setAttribute('stroke-width', 1.4);
+    $('ripples').appendChild(c);
+    const tx = document.createElementNS(svgNS, 'text'); tx.textContent = '똑.'; tx.setAttribute('x', 248 + k * 24); tx.setAttribute('y', 196 - k * 8); tx.setAttribute('fill', GD); tx.setAttribute('font-size', 16); tx.setAttribute('font-family', 'Song Myung, serif');
+    $('ripples').appendChild(tx); ripples[k] = { c, tx, t: kt }; } });
+  ripples.forEach(r => { if (!r) return; const a = t - r.t; r.c.setAttribute('r', 40 + a * 160); r.c.setAttribute('opacity', Math.max(0, 1 - a / 1.3)); r.tx.setAttribute('opacity', Math.max(0, 1 - Math.max(0, a - 0.8) / 1.2)); });
+  // 카메라
+  let [cx, cy, z] = camAt(t);
+  const boomShake = t > BOOM && t < BOOM + 0.9 ? (BOOM + 0.9 - t) * 14 : 0, heatShake = t < BOOM ? Math.max(0, heat - 0.55) * 5 : 0;
+  const sh = boomShake + heatShake;
+  cx += sh * Math.sin(t * 61) / z; cy += sh * Math.cos(t * 47) / z;
+  const rot = t > BOOM && t < BOOM + 0.6 ? Math.sin(t * 40) * (BOOM + 0.6 - t) * 4 : 0;
+  $('world').setAttribute('transform', `translate(195 390) rotate(${rot}) scale(${z}) translate(${-cx} ${-cy})`);
   if (t >= REVEAL) revealGate();
-  const lay = Math.max(0, Math.min(1, (t - REVEAL + 0.3) / 0.9)), le = easeOut(lay);
-  $('scene').setAttribute('transform', `translate(${195 * 0.15 * le} ${-70 * le}) scale(${1 - 0.15 * le})`);
+  const le = easeOut(Math.max(0, Math.min(1, (t - REVEAL + 0.3) / 0.9)));
   PEOPLE.forEach(P => P.g.setAttribute('opacity', 1 - le));
-  $('cap').setAttribute('transform', `translate(0 ${-16 * le})`); if (le > 0) $('cap').setAttribute('opacity', 1 - le);
 }
 requestAnimationFrame(introFrame);
 document.getElementById('skip').onclick = finishIntro;
