@@ -45,13 +45,13 @@
   /* 오른쪽 세로 게이지 */
   .meter { --v:0; position:fixed; right:20px; top:calc(var(--safe-t) + 210px); bottom:calc(var(--safe-b) + 210px); width:40px;
     pointer-events:none; z-index:2; transition:opacity .8s; }
-  .meter .rail { position:absolute; right:0; top:0; bottom:0; width:1px; background:var(--line); }
-  .meter .fill { position:absolute; right:0; bottom:0; width:1px; height:calc(var(--v) * 1%); background:var(--gold); box-shadow:0 0 10px var(--gold); transition:background .5s; }
-  .meter .tk { position:absolute; right:0; width:7px; height:1px; background:var(--faint); }
-  .meter .dot { position:absolute; right:-4px; bottom:calc(var(--v) * 1%); width:9px; height:9px; margin-bottom:-4px; border-radius:50%;
+  .meter .rail { position:absolute; right:0; top:0; bottom:0; width:2px; border-radius:2px; background:rgba(243,238,230,.16); }
+  .meter .fill { position:absolute; right:0; bottom:0; width:2px; border-radius:2px; height:calc(var(--v) * 1%); background:var(--gold); box-shadow:0 0 10px var(--gold); transition:background .5s; }
+  .meter .tk { position:absolute; right:0; width:10px; height:1px; background:rgba(243,238,230,.3); }
+  .meter .dot { position:absolute; right:-5px; bottom:calc(var(--v) * 1%); width:12px; height:12px; margin-bottom:-6px; border-radius:50%;
     background:var(--gold); box-shadow:0 0 14px var(--gold); transition:background .5s, box-shadow .5s; }
-  .meter .lab { position:absolute; right:12px; font-size:10px; letter-spacing:.18em; color:var(--faint); writing-mode:vertical-rl; }
-  .meter .lab.top { top:0; } .meter .lab.bot { bottom:0; }
+  .meter .lab { position:absolute; right:-3px; font-size:11px; font-weight:600; letter-spacing:.06em; color:var(--dim); white-space:nowrap; }
+  .meter .lab.top { top:-24px; } .meter .lab.bot { bottom:-24px; }
   .meter.hot .fill, .meter.hot .dot { background:var(--red); box-shadow:0 0 16px var(--red); }
 
   .readcap { position:fixed; left:0; right:0; top:46%; text-align:center; pointer-events:none; opacity:0; transition:opacity 1.2s;
@@ -77,7 +77,7 @@
     padding:9px 14px; font-size:13px; white-space:nowrap; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
   .chip:active { transform:scale(.95); border-color:var(--gold); color:var(--gold2); }
   body.typing .chips { max-height:60px; opacity:1; transform:none; padding-bottom:10px; }
-  body.typing .narr { bottom:calc(var(--safe-b) + 154px); }
+  body.typing .narr { opacity:0; }
   body.intro .state .word { font-size:clamp(76px, 25vw, 112px); }
   .dock { display:flex; align-items:center; gap:6px; margin:0 20px; padding:5px 5px 5px 20px; border-radius:999px;
     background:rgba(30,26,21,.55); border:1px solid var(--line); backdrop-filter:blur(20px) saturate(140%); -webkit-backdrop-filter:blur(20px) saturate(140%); }
@@ -363,21 +363,17 @@ for (let i = 0; i < CARD_N; i++) {
   const cv = document.createElement('canvas'); cv.width = 640; cv.height = 168;
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0 });
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(640/168*0.22, 0.22), mat);
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(640/168*0.27, 0.27), mat);
   mesh.visible = false; uiScene.add(mesh);
   CARDS.push({ cv, tex, mat, mesh, on:false, born:0, life:0, ang:0, r:1, y:0, w:0.2, a:0, sc:0, dx:0, dy:0 });
 }
 function drawCard(c, head, text) {
   const g = c.cv.getContext('2d'); g.clearRect(0, 0, 640, 168);
-  roundRect(g, 4, 4, 632, 160, 36); g.fillStyle = 'rgba(16,13,11,0.86)'; g.fill();
-  g.strokeStyle = 'rgba(212,174,92,0.5)'; g.lineWidth = 2; g.stroke();
-  g.fillStyle = '#ff3b2f'; g.beginPath(); g.arc(50, 57, 10, 0, Math.PI*2); g.fill();
-  try { g.letterSpacing = '2px'; } catch (e) {}
-  g.font = '600 23px "Pretendard Variable", Pretendard, -apple-system, sans-serif'; g.fillStyle = 'rgba(236,217,168,0.75)';
-  g.fillText(head, 74, 65);
-  try { g.letterSpacing = '0px'; } catch (e) {}
-  g.font = '700 46px "Pretendard Variable", Pretendard, -apple-system, sans-serif'; g.fillStyle = '#f3eee6';
-  g.fillText(text.length > 18 ? text.slice(0, 18) + '…' : text, 36, 130);
+  roundRect(g, 4, 24, 632, 120, 60); g.fillStyle = 'rgba(16,13,11,0.82)'; g.fill();
+  g.strokeStyle = 'rgba(212,174,92,0.45)'; g.lineWidth = 2; g.stroke();
+  g.fillStyle = '#ff3b2f'; g.beginPath(); g.arc(62, 84, 9, 0, Math.PI*2); g.fill();
+  g.font = '700 48px "Pretendard Variable", Pretendard, -apple-system, sans-serif'; g.fillStyle = '#f3eee6'; g.textBaseline = 'middle';
+  g.fillText(text.length > 14 ? text.slice(0, 14) + '…' : text, 90, 86);
   c.tex.needsUpdate = true;
 }
 // 머리 위 배지
@@ -551,7 +547,7 @@ function push(text) {
   levelCheck(before, S.stress, text);
   let c = CARDS.find(c => !c.on) || CARDS.reduce((a, b) => a.born < b.born ? a : b);
   const agit = sm(30, 70, S.stress);
-  Object.assign(c, { on:true, born:S.t, ang:Math.random()*Math.PI*2, r:0.6+Math.random()*0.45, y:-0.8+Math.random()*1.7,
+  Object.assign(c, { on:true, born:S.t, ang:Math.random()*Math.PI*2, r:0.6+Math.random()*0.45, y:-0.85+Math.random()*1.15,
     w:(Math.random() < 0.5 ? -1 : 1)*(0.15+Math.random()*0.2), a:0, life:lerp(4, 30, agit), sc:0, dx:0, dy:0 });
   if (introCard) { c.stack = S.count - 1; c.sx = (Math.random() - 0.5) * 0.3; c.rz = (Math.random() - 0.5) * 10; c.life = 60; } else c.stack = null;
   drawCard(c, HEADS[Math.floor(Math.random()*HEADS.length)], text); c.mesh.visible = true;
@@ -650,11 +646,14 @@ canvas.addEventListener('pointermove', e => { if (dragX === null) return; S.drag
 // ---------------- 매 프레임 ----------------
 const gfill = document.getElementById('gfill'), gval = document.getElementById('gval'), gauge = document.getElementById('gauge'), gstage = document.getElementById('gstage'), ghan = document.getElementById('ghan');
 const pill = document.getElementById('pill'), cntEl = document.getElementById('cnt'), readcap = document.getElementById('readcap');
-let lastT = performance.now(), lastStage = -1;
+let lastT = performance.now(), lastStage = -1; const PERF = { n: 0, sum: 0, done: false };
 function tick(now) {
   requestAnimationFrame(tick);
   const dt = Math.min((now - lastT) / 1000, 0.1); lastT = now;
   S.t += dt; S.idle += dt; const t = S.t;
+  // 느린 폰이면 해상도를 낮춰 부드럽게
+  if (!PERF.done && FIGS.length === LAYOUT.length && !document.hidden) { PERF.sum += dt; if (++PERF.n === 90) { PERF.done = true;
+    if (PERF.sum / PERF.n > 1 / 40 && renderer.getPixelRatio() > 1) { renderer.setPixelRatio(1); composer.setPixelRatio(1); resize(); } } }
   if (S.intro) introStep(dt);
   else if (S.recover > 0) {
     S.recover -= dt;
@@ -707,7 +706,7 @@ function tick(now) {
   const sh = 0.004 * agit + 0.035 * chaos + 0.09 * burst;
   FIGS.forEach((F, i) => {
     const n1 = Math.sin(t*37.1+F.ph)*Math.sin(t*13.7), n2 = Math.sin(t*29.3+1+F.ph)*Math.cos(t*17.9);
-    const hero = F.file === LAYOUT[0].file; let ry = F.dir * S.rot + S.drag + sh * 300 * n2;
+    const hero = F.file === LAYOUT[0].file; let ry = F.dir * (12 + (30 + 25 * chaos) * Math.sin(S.rot * 0.03 + F.ph)) + S.drag + sh * 300 * n2;   // 정면 기준으로 천천히 좌우로
     if (S.hero > 0.001) { const d = ((ry - (hero ? 20.0 : -40)) % 360 + 540) % 360 - 180; ry -= d * S.hero; }
     F.grp.rotation.y = THREE.MathUtils.degToRad(ry);
     F.grp.rotation.z = THREE.MathUtils.degToRad(sh * 40 * n1);
@@ -717,7 +716,7 @@ function tick(now) {
     // 배지
     const B = BADGES[i];
     const show = S.count > 0 && (v > 25 || S.burst > 0) && !rec && !(S.intro && IN.phase === 'sheet') ? 1 : 0;
-    B.s += (show * lerp(0.24, 0.32, chaos) * (1 + 0.45 * burst) - B.s) * Math.min(1, dt * 6);
+    B.s += (show * lerp(0.13, 0.18, chaos) * (1 + 0.4 * burst) - B.s) * Math.min(1, dt * 6);
     B.sp.scale.setScalar(B.s); B.sp.visible = B.s > 0.01;
     B.sp.position.set(F.grp.position.x, F.baseY + 1.2, F.z - 0.2);
     drawBadge(B, S.count > 99 ? '99+' : String(S.count));
@@ -759,7 +758,7 @@ function tick(now) {
       c.mat.opacity = Math.max(0, Math.min(1, c.a)); continue;
     }
     const cz = Math.sin(c.ang)*rr*0.75, half = Math.tan(THREE.MathUtils.degToRad(camera.fov/2)) * (camera.position.z - cz) * camera.aspect;
-    const lim = Math.max(0.05, half * 0.92 - 0.43 * c.mesh.scale.x);
+    const lim = Math.max(0.05, half * 0.92 - 0.53 * c.mesh.scale.x);
     let cx = Math.cos(c.ang)*rr + c.dx*0.6 + j*Math.sin(t*43+i*3); if (S.burst <= 0) cx = Math.max(-lim, Math.min(lim, cx));
     c.mesh.position.set(cx, c.y + 0.06*Math.sin(t*0.8+i) + c.dy*0.6 + j*Math.cos(t*39+i), cz);
     c.mesh.rotation.z = THREE.MathUtils.degToRad(6*chaos*Math.sin(t*17+i));
@@ -849,7 +848,7 @@ window.__in = IN;
 let wantSound = true; const pick = document.getElementById('sndPick');
 pick.onclick = () => { wantSound = !wantSound; pick.classList.toggle('off', !wantSound); };
 // 처음 들어오면 규칙을 한 줄씩
-function hints() { [[900, '잡념을 보내면, 보살이 흔들립니다.'], [4000, '모두의 화면이 함께 무너집니다.'], [7100, '6초 동안 아무도 보내지 않으면, 미소가 돌아옵니다.']]
+function hints() { [[900, '잡념을 보내면, 보살이 흔들립니다.'], [4000, '모두의 화면이 함께 무너집니다.'], [7100, '6초 동안 모두 멈추면, 미소가 돌아옵니다.']]
   .forEach(([ms, line]) => setTimeout(() => { if (S.count === 0) narrate(line, { force: true, hold: 2700 }); }, ms)); }
 enterBtn.onclick = () => { enter(wantSound); hints(); };
 document.getElementById('enterQuiet').onclick = () => enter(false);
