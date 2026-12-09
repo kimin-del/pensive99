@@ -98,8 +98,9 @@
   .gate .opening.in.off { opacity:0; filter:blur(6px); transition-duration:.7s; }
   .gate .count { position:absolute; left:20px; top:calc(var(--safe-t) + 56px); opacity:0; transform:translateY(10px); transition:opacity .6s, transform .6s; }
   .gate .count.on { opacity:1; transform:none; }
+  .gate #closing { top:auto; bottom:calc(var(--safe-b) + 56px); transform:none; }
   .gate .count span { display:block; font-size:11px; font-weight:600; letter-spacing:.2em; color:var(--dim); }
-  .gate .count b { display:block; margin-top:6px; font-weight:800; font-size:clamp(84px, 27vw, 120px); line-height:.9; letter-spacing:-.05em;
+  .gate .count b { display:block; margin-top:6px; font-weight:700; font-size:46px; line-height:1; letter-spacing:-.03em;
     color:var(--text); font-variant-numeric:tabular-nums; transition:color .3s, text-shadow .3s; }
   .gate .count.hot b { color:var(--red); text-shadow:0 0 40px rgba(255,59,47,.45); }
 
@@ -219,7 +220,8 @@
   <div class="course">TOUCHDESIGNER · VIBE CODING</div>
   <button class="skip" id="skip">건너뛰기</button>
   <button class="pick" id="sndPick" type="button"><b>소리</b><span class="sw"></span></button>
-  <div class="opening" id="opening">천사백 년 동안,<br>고요했다.</div>
+  <div class="opening" id="opening">오늘도 우리는,<br>각자의 잡념을 보낸다.</div>
+  <div class="opening" id="closing">평온은,<br>함께 만드는 것.</div>
   <div class="count" id="icount"><span>읽지 않은 알림</span><b id="icn">0</b></div>
   <div class="loader"><span>불러오는 중</span><div class="bar"><i id="load"></i></div></div>
   <div class="hold" id="hold">
@@ -814,7 +816,8 @@ function finishHold() {
   S.stress = 0; S.burst = 0; S.pulse = 1;
   for (const c of CARDS) if (c.on) { c.life = Math.min(c.life, S.t - c.born); c.dy += 0.8; }
   navigator.vibrate && navigator.vibrate(30);
-  setTimeout(revealGate, 1100);
+  setTimeout(() => { if (!IN.reveal) closing.classList.add('in'); }, 700);       // 마지막 한 문장
+  setTimeout(() => { closing.classList.add('off'); revealGate(); }, 3400);
 }
 function introStep(dt) {
   IN.t += dt; S.idle = 0;
@@ -852,7 +855,8 @@ const holdOff = () => { IN.hold = false; holdEl.classList.remove('pressing'); };
 addEventListener('pointerdown', holdOn); addEventListener('pointerup', holdOff); addEventListener('pointercancel', holdOff);
 addEventListener('keydown', e => { if (e.code === 'Space') holdOn(e); }); addEventListener('keyup', e => { if (e.code === 'Space') holdOff(); });
 addEventListener('contextmenu', e => { if (S.intro) e.preventDefault(); });
-document.getElementById('skip').onclick = () => { if (IN.reveal) return; holdOff(); S.stress = 0; S.burst = 0; clearCards(); revealGate(); };
+const closing = document.getElementById('closing');
+document.getElementById('skip').onclick = () => { if (IN.reveal) return; closing.classList.add('off'); holdOff(); S.stress = 0; S.burst = 0; clearCards(); revealGate(); };
 ready.then(() => {
   document.body.classList.add('ready'); enterBtn.classList.add('ready');
   setTimeout(() => document.body.classList.add('loaded'), IN.reveal ? 0 : 2200);   // 고요 문장을 먼저 읽게
