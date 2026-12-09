@@ -9,100 +9,136 @@
 <link href="https://fonts.googleapis.com/css2?family=Song+Myung&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-  :root { --bg:#070605; --gold:#c9a24a; --gold2:#e6cf98; --text:#f1ebe0; --dim:#8f877b; --line:rgba(201,162,74,.28);
-          --glass:rgba(16,14,12,.72); --red:#e8312a; --calm:#c7c2b8; --warn:#c9a24a; --disp:"Song Myung","Noto Serif KR",serif;
-          --paper:#f4f1ea; --ink:#151311; --soft:rgba(241,235,224,.16); }
+  :root { --bg:#050404; --gold:#d4ae5c; --gold2:#ecd9a8; --text:#f3eee6; --dim:rgba(243,238,230,.52); --faint:rgba(243,238,230,.32);
+          --line:rgba(243,238,230,.14); --red:#ff3b2f; --glass:rgba(24,20,16,.46);
+          --disp:"Song Myung","Noto Serif KR",serif; --safe-t:env(safe-area-inset-top); --safe-b:env(safe-area-inset-bottom); }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body { margin:0; height:100%; background:var(--bg); color:var(--text); overflow:hidden;
     font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; letter-spacing:-.01em; }
-  #c { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+  #c { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; transition:opacity 1.4s; }
+  body:not(.loaded) #c { opacity:0; }
+  body.intro { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  button { font-family:inherit; }
 
-  .top { position:fixed; left:0; right:0; top:0; padding:calc(env(safe-area-inset-top) + 12px) 16px 34px;
-    display:flex; justify-content:space-between; align-items:flex-start; pointer-events:none;
-    background:linear-gradient(rgba(6,5,4,.85), rgba(6,5,4,0)); }
-  .title { font-size:15px; font-weight:600; line-height:1.2; color:var(--text); letter-spacing:-.02em; }
-  .title em { font-style:normal; color:var(--red); margin-left:3px; font-weight:600; }
-  .title small { display:none; }
-  .right { display:flex; gap:8px; align-items:center; pointer-events:auto; }
-  .pill { display:none; }
-  .cnt { min-width:30px; height:30px; padding:0 9px; border-radius:999px; background:var(--red); color:#fff; font-weight:700; font-size:13px;
-    display:grid; place-items:center; font-variant-numeric:tabular-nums; transition:transform .2s, opacity .3s; }
-  .cnt.zero { background:transparent; border:1px solid var(--soft); color:var(--dim); }
-  .gauge { position:fixed; left:16px; right:16px; top:calc(env(safe-area-inset-top) + 54px); pointer-events:none; }
-  .gauge .row { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:7px; }
-  .gauge .row span { font-size:12px; font-weight:600; color:var(--calm); transition:color .4s; }
-  .gauge .row b { font-size:12px; color:var(--dim); font-weight:500; font-variant-numeric:tabular-nums; }
-  .gauge .track { position:relative; height:4px; background:rgba(255,255,255,.1); }
-  .gauge .fill { position:absolute; inset:0 auto 0 0; width:0%; overflow:hidden;
-    background:linear-gradient(90deg, var(--calm) 0 30%, var(--gold) 30% 70%, var(--red) 70% 100%); background-size:calc(100vw - 32px) 100%; }
-  .gauge .tick { position:absolute; top:-3px; bottom:-3px; width:1px; background:rgba(241,235,224,.35); }
-  .gauge .marks { position:relative; height:14px; margin-top:5px; font-size:10px; color:var(--dim); }
-  .gauge .marks i { position:absolute; font-style:normal; transform:translateX(-50%); }
-  .gauge.hot .track { box-shadow:0 0 14px rgba(232,49,42,.6); }
-  .gauge.hot .fill { animation:pulse .5s infinite alternate; }
-  @keyframes pulse { from { filter:brightness(1); } to { filter:brightness(1.5); } }
-  .snd { width:30px; height:30px; border-radius:999px; border:1px solid var(--soft); background:transparent; color:var(--text);
-    font-size:13px; display:grid; place-items:center; padding:0; }
+  /* 상단: 작은 정보만 */
+  .hud { position:fixed; left:20px; right:14px; top:calc(var(--safe-t) + 12px); display:flex; justify-content:space-between; align-items:center;
+    pointer-events:none; z-index:3; transition:opacity .8s; }
+  .brand { font-size:11px; font-weight:600; letter-spacing:.2em; color:var(--dim); }
+  .brand b { color:var(--red); font-weight:700; letter-spacing:.04em; }
+  .meta { display:flex; align-items:center; gap:10px; pointer-events:auto; }
+  .live { display:flex; align-items:center; gap:7px; font-size:11px; letter-spacing:.04em; color:var(--dim); }
+  .live i { width:6px; height:6px; border-radius:50%; background:var(--gold); box-shadow:0 0 10px var(--gold); animation:blink 2.4s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity:.25; } }
+  .snd { width:40px; height:40px; border-radius:50%; border:1px solid var(--line); background:var(--glass); color:var(--text); padding:0;
+    display:grid; place-items:center; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
+  .snd svg { width:17px; height:17px; }
+  .snd .x { display:none; } .snd.off .x { display:block; } .snd.off .w { display:none; } .snd.off { color:var(--dim); }
 
-  .bottom { position:fixed; left:0; right:0; bottom:0; padding:28px 0 calc(env(safe-area-inset-bottom) + 12px);
-    background:linear-gradient(rgba(6,5,4,0), rgba(6,5,4,.92) 38%); }
+  /* 큰 상태 단어 (편집 디자인처럼) */
+  .state { position:fixed; left:18px; top:calc(var(--safe-t) + 50px); pointer-events:none; z-index:2; transition:opacity .8s; }
+  .state .word { font-family:var(--disp); font-size:clamp(76px, 25vw, 112px); line-height:.86; letter-spacing:-.03em; color:var(--text);
+    transition:color .6s; text-shadow:0 0 40px rgba(0,0,0,.35); }
+  .state .sub { margin-top:14px; display:flex; gap:14px; align-items:baseline; font-size:11px; letter-spacing:.14em; color:var(--dim); }
+  .state .sub em { font-style:normal; font-family:var(--disp); font-size:15px; letter-spacing:.3em; color:var(--gold); }
+  .state .sub b { color:var(--text); font-weight:600; font-variant-numeric:tabular-nums; letter-spacing:0; }
+
+  /* 오른쪽 세로 게이지 */
+  .meter { --v:0; position:fixed; right:22px; top:calc(var(--safe-t) + 210px); bottom:calc(var(--safe-b) + 210px); width:40px;
+    pointer-events:none; z-index:2; transition:opacity .8s; }
+  .meter .rail { position:absolute; right:0; top:0; bottom:0; width:1px; background:var(--line); }
+  .meter .fill { position:absolute; right:0; bottom:0; width:1px; height:calc(var(--v) * 1%); background:var(--gold); box-shadow:0 0 10px var(--gold); transition:background .5s; }
+  .meter .tk { position:absolute; right:0; width:7px; height:1px; background:var(--faint); }
+  .meter .dot { position:absolute; right:-4px; bottom:calc(var(--v) * 1%); width:9px; height:9px; margin-bottom:-4px; border-radius:50%;
+    background:var(--gold); box-shadow:0 0 14px var(--gold); transition:background .5s, box-shadow .5s; }
+  .meter .lab { position:absolute; right:12px; font-size:10px; letter-spacing:.18em; color:var(--faint); writing-mode:vertical-rl; }
+  .meter .lab.top { top:0; } .meter .lab.bot { bottom:0; }
+  .meter.hot .fill, .meter.hot .dot { background:var(--red); box-shadow:0 0 16px var(--red); }
+
+  .readcap { position:fixed; left:0; right:0; top:46%; text-align:center; pointer-events:none; opacity:0; transition:opacity 1.2s;
+    font-family:var(--disp); font-size:34px; color:var(--text); text-shadow:0 0 30px rgba(212,174,92,.5); z-index:2; }
+  .narr { position:fixed; left:20px; right:72px; bottom:calc(var(--safe-b) + 146px); pointer-events:none; z-index:2;
+    font-family:var(--disp); font-size:20px; line-height:1.45; color:var(--text); text-shadow:0 2px 18px rgba(0,0,0,.9);
+    opacity:0; transform:translateY(8px); transition:opacity .7s, transform .7s; }
+  .narr.on { opacity:1; transform:none; }
+  .narr.hot { color:#ff6a5f; }
+  .toast { position:fixed; left:50%; top:calc(var(--safe-t) + 64px); transform:translate(-50%,-10px); opacity:0; z-index:5;
+    background:var(--glass); border:1px solid var(--line); color:var(--gold2); padding:9px 16px; border-radius:999px; font-size:13px;
+    white-space:nowrap; transition:all .25s; pointer-events:none; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
+  .toast.on { opacity:1; transform:translate(-50%,0); }
+
+  /* 하단: 떠 있는 유리 입력창 */
+  .bottom { position:fixed; left:0; right:0; bottom:0; padding:40px 0 calc(var(--safe-b) + 14px); z-index:3; transition:opacity .8s;
+    background:linear-gradient(rgba(5,4,4,0), rgba(5,4,4,.7) 55%); }
   .chips { display:flex; gap:6px; overflow-x:auto; padding:0 16px 10px; scrollbar-width:none;
     -webkit-mask-image:linear-gradient(90deg,#000 0 85%,transparent); mask-image:linear-gradient(90deg,#000 0 85%,transparent); }
   .chips::-webkit-scrollbar { display:none; }
-  .chip { flex:0 0 auto; border:1px solid var(--line); background:var(--glass); color:var(--text); border-radius:999px;
-    padding:8px 13px; font-size:13.5px; font-family:inherit; white-space:nowrap; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
-  .chip:active { transform:scale(.95); border-color:var(--text); }
-  form { display:flex; gap:8px; padding:0 16px; }
-  input { flex:1; min-width:0; border:1px solid rgba(241,235,224,.18); background:rgba(16,14,12,.85); color:var(--text); border-radius:14px;
-    padding:13px 16px; font-size:16px; font-family:inherit; outline:none; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
-  input:focus { border-color:rgba(241,235,224,.45); }
-  .send { border:0; background:var(--gold); color:#14100a; font-weight:700; font-size:15px; border-radius:14px; padding:0 18px; font-family:inherit; }
-  .send:active { transform:scale(.95); }
+  .chip { flex:0 0 auto; border:1px solid var(--line); background:var(--glass); color:rgba(243,238,230,.86); border-radius:999px;
+    padding:9px 14px; font-size:13px; white-space:nowrap; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
+  .chip:active { transform:scale(.95); border-color:var(--gold); color:var(--gold2); }
+  .dock { display:flex; align-items:center; gap:6px; margin:0 16px; padding:5px 5px 5px 20px; border-radius:999px;
+    background:rgba(30,26,21,.55); border:1px solid var(--line); backdrop-filter:blur(20px) saturate(140%); -webkit-backdrop-filter:blur(20px) saturate(140%); }
+  .dock:focus-within { border-color:rgba(212,174,92,.6); }
+  .dock input { flex:1; min-width:0; border:0; background:none; color:var(--text); font:inherit; font-size:16px; padding:11px 0; outline:none; }
+  .dock input::placeholder { color:var(--faint); }
+  .send { flex:0 0 auto; width:46px; height:46px; border:0; border-radius:50%; background:var(--gold); color:#16110a; padding:0;
+    display:grid; place-items:center; box-shadow:0 6px 22px rgba(212,174,92,.35); }
+  .send svg { width:19px; height:19px; }
+  .send:active { transform:scale(.92); }
 
-  .readcap { position:fixed; left:0; right:0; top:44%; text-align:center; pointer-events:none; opacity:0; transition:opacity 1.2s;
-    font-size:22px; font-weight:300; letter-spacing:.02em; color:var(--text); }
-  .narr { position:fixed; left:20px; right:20px; bottom:calc(env(safe-area-inset-bottom) + 132px); text-align:center; pointer-events:none;
-    font-size:15px; font-weight:500; line-height:1.5; color:var(--text);
-    text-shadow:0 1px 10px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.9); opacity:0; transform:translateY(6px); transition:opacity .7s, transform .7s; }
-  .narr.on { opacity:1; transform:translateY(0); }
-  .narr.hot { color:#ff6b62; }
-  .toast { position:fixed; left:50%; top:calc(env(safe-area-inset-top) + 92px); transform:translate(-50%,-10px); opacity:0;
-    background:var(--glass); border:1px solid var(--gold); color:var(--gold2); padding:8px 14px; border-radius:999px; font-size:13px;
-    white-space:nowrap; transition:all .25s; pointer-events:none; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
-  .toast.on { opacity:1; transform:translate(-50%,0); }
+  body.intro .hud, body.intro .meter, body.intro .bottom, body.intro .narr, body.intro .readcap { opacity:0; pointer-events:none; }
+  body.intro:not(.loaded) .state, body.sheet .state { opacity:0; }
 
-  body.intro .top, body.intro .gauge, body.intro .bottom, body.intro .narr, body.intro .readcap, body.intro #c { opacity:0; pointer-events:none; }
-  #c { transition:opacity 1s; }
-  .gate { background:#070605; }
-  #introSvg { position:absolute; inset:0; width:100%; height:100%; font-family:"Pretendard Variable",Pretendard,sans-serif; }
-  .gate button.go:not(.ready) { opacity:.45; }
-  .top, .gauge, .bottom { transition:opacity .8s; }
-  .gate { position:fixed; inset:0; z-index:10; pointer-events:none; transition:opacity .8s; }
-  .gate .skip { position:absolute; top:calc(env(safe-area-inset-top) + 18px); right:18px; pointer-events:auto; background:none; border:0;
-    color:var(--dim); font:inherit; font-size:12px; padding:6px; transition:opacity .4s; }
-  .gate .course { position:absolute; top:calc(env(safe-area-inset-top) + 22px); left:22px; font-size:11px; letter-spacing:.06em; color:var(--gold); }
-  .gate .loading { position:absolute; left:22px; right:22px; bottom:calc(env(safe-area-inset-bottom) + 28px); height:1px; background:rgba(201,162,74,.18); transition:opacity .4s; }
-  .gate .loading i { display:block; height:100%; width:0; background:var(--gold); transition:width .2s; }
-  .gate .sheet { position:absolute; left:0; right:0; bottom:0; padding:110px 24px calc(env(safe-area-inset-bottom) + 20px);
-    background:linear-gradient(rgba(7,6,5,0), rgba(7,6,5,.88) 32%, #070605 60%); opacity:0; transform:translateY(24px);
-    transition:opacity .9s, transform .9s; pointer-events:none; }
-  .gate.show .sheet { opacity:1; transform:none; pointer-events:auto; }
-  .gate.show .skip, .gate.show .loading { opacity:0; pointer-events:none; }
-  .gate h1 { margin:0; font-family:var(--disp); font-weight:400; font-size:46px; line-height:1; color:var(--text); letter-spacing:-.01em; }
-  .gate h1 b { font-weight:400; color:var(--red); margin-left:6px; }
-  .gate .lead { margin:12px 0 0; font-size:15px; line-height:1.6; color:var(--gold2); }
-  .gate ol { list-style:none; margin:18px 0 0; padding:14px 0 0; border-top:1px solid var(--line); display:grid; gap:7px; counter-reset:s; }
-  .gate li { display:flex; gap:12px; font-size:14px; color:var(--text); counter-increment:s; }
-  .gate li::before { content:counter(s); color:var(--gold); font-size:12px; padding-top:2px; width:8px; }
-  .gate .act { margin-top:22px; }
-  .gate button.go { width:100%; border:0; border-radius:14px; padding:16px; font-size:16px; font-weight:700; font-family:inherit;
-    background:var(--gold); color:#14100a; }
-  .gate .quiet { display:block; width:100%; background:none; border:0; color:var(--dim); font:inherit; font-size:13px; padding:12px 0 0; }
-  .gate .credit { margin-top:12px; font-size:10px; line-height:1.5; color:#6d6458; text-align:center; }
   .flash { position:fixed; inset:0; z-index:9; pointer-events:none; opacity:0;
-    background:radial-gradient(circle at 50% 38%, rgba(255,240,210,.95), rgba(232,49,42,.55) 35%, rgba(7,6,5,0) 70%); }
+    background:radial-gradient(circle at 50% 42%, rgba(255,240,210,.9), rgba(255,59,47,.5) 35%, rgba(5,4,4,0) 70%); }
   .flash.on { animation:flash .9s ease-out; }
   @keyframes flash { 0% { opacity:0; } 12% { opacity:1; } 100% { opacity:0; } }
+
+  /* 입장 전 */
+  .gate { position:fixed; inset:0; z-index:10; pointer-events:none; transition:opacity .8s; }
+  .gate .course { position:absolute; top:calc(var(--safe-t) + 22px); left:20px; font-size:10px; font-weight:600; letter-spacing:.2em; color:var(--dim); }
+  .gate .skip { position:absolute; top:calc(var(--safe-t) + 8px); right:10px; pointer-events:auto; background:none; border:0;
+    color:var(--dim); font-size:12px; letter-spacing:.06em; padding:14px 12px; transition:opacity .4s; }
+  .gate .loader { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); text-align:center; font-size:11px;
+    letter-spacing:.24em; color:var(--dim); transition:opacity .6s; }
+  .gate .loader .bar { width:120px; height:1px; margin:14px auto 0; background:var(--line); }
+  .gate .loader i { display:block; height:100%; width:0; background:var(--gold); box-shadow:0 0 8px var(--gold); transition:width .2s; }
+  body.loaded .gate .loader { opacity:0; }
+
+  .hold { position:absolute; left:0; right:0; bottom:calc(var(--safe-b) + 46px); display:flex; flex-direction:column; align-items:center; gap:16px;
+    opacity:0; transform:translateY(14px); transition:opacity .6s, transform .6s; }
+  .hold.on { opacity:1; transform:none; }
+  .ring { position:relative; width:92px; height:92px; transition:transform .3s; }
+  .ring::after { content:""; position:absolute; inset:0; border-radius:50%; border:1px solid var(--gold); animation:ping 1.8s ease-out infinite; }
+  .hold.pressing .ring { transform:scale(.9); } .hold.pressing .ring::after { animation:none; opacity:0; }
+  @keyframes ping { from { transform:scale(1); opacity:.7; } to { transform:scale(1.6); opacity:0; } }
+  .ring svg { width:100%; height:100%; transform:rotate(-90deg); }
+  .ring .bgc { fill:rgba(24,20,16,.4); stroke:rgba(243,238,230,.2); stroke-width:1.5; }
+  .ring .fgc { fill:none; stroke:var(--gold); stroke-width:3; stroke-linecap:round; stroke-dasharray:339.3; stroke-dashoffset:339.3;
+    filter:drop-shadow(0 0 6px rgba(212,174,92,.8)); }
+  .ring span { position:absolute; inset:0; display:grid; place-items:center; font-family:var(--disp); font-size:30px; color:var(--text); }
+  .hold p { margin:0; font-size:14px; color:var(--text); text-shadow:0 2px 14px #000; }
+
+  .gate .sheet { position:absolute; left:0; right:0; bottom:0; padding:130px 24px calc(var(--safe-b) + 22px);
+    background:linear-gradient(rgba(5,4,4,0), rgba(5,4,4,.86) 30%, #050404 56%); opacity:0; transform:translateY(24px);
+    transition:opacity .9s, transform .9s; pointer-events:none; }
+  .gate.show .sheet { opacity:1; transform:none; pointer-events:auto; }
+  .gate.show .skip { opacity:0; pointer-events:none; }
+  .gate .kicker { margin:0 0 14px; font-size:11px; font-weight:600; letter-spacing:.2em; color:var(--gold); }
+  .gate h1 { position:relative; display:inline-block; margin:0; font-family:var(--disp); font-weight:400; font-size:clamp(62px, 19vw, 80px);
+    line-height:.95; letter-spacing:-.02em; color:var(--text); }
+  .gate h1 b { position:absolute; top:-4px; right:-34px; font-family:"Pretendard Variable",Pretendard,sans-serif; font-size:13px; font-weight:700;
+    line-height:1; letter-spacing:0; color:#fff; background:var(--red); border-radius:999px; padding:5px 8px; box-shadow:0 0 22px rgba(255,59,47,.55); }
+  .gate .lead { margin:18px 0 0; font-size:15px; line-height:1.6; color:var(--gold2); }
+  .gate ol { list-style:none; margin:22px 0 0; padding:0; border-top:1px solid var(--line); }
+  .gate li { display:flex; gap:14px; padding:12px 0; border-bottom:1px solid var(--line); font-size:14px; line-height:1.45; color:rgba(243,238,230,.78); }
+  .gate li span { flex:0 0 auto; padding-top:2px; font-size:11px; letter-spacing:.06em; color:var(--faint); font-variant-numeric:tabular-nums; }
+  .gate li.key { color:var(--text); font-weight:600; } .gate li.key span { color:var(--gold); }
+  .gate .act { margin-top:22px; }
+  .gate button.go { width:100%; height:56px; border:0; border-radius:999px; font-size:16px; font-weight:700; background:var(--gold); color:#16110a;
+    box-shadow:0 12px 32px rgba(212,174,92,.28); transition:opacity .3s; }
+  .gate button.go:not(.ready) { opacity:.45; }
+  .gate .quiet { display:block; width:100%; background:none; border:0; color:var(--dim); font-size:13px; padding:14px 0 4px; }
+  .gate .credit { margin-top:10px; font-size:11px; line-height:1.5; color:var(--faint); text-align:center; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -114,45 +150,55 @@
 <body class="intro">
 <canvas id="c"></canvas>
 
-<div class="top">
-  <div class="title">반가사유<em>99+</em><small>PENSIVE · 半跏思惟</small></div>
-  <div class="right">
-    <div class="pill" id="pill">평온</div><div class="cnt zero" id="cnt">0</div>
-    <button class="snd" id="snd" aria-label="소리">♪</button>
+<div class="hud">
+  <div class="brand">반가사유 <b>99+</b></div>
+  <div class="meta">
+    <span class="live"><i></i><span id="liveT">지금 사유 중</span></span>
+    <button class="snd off" id="snd" aria-label="소리 켜기·끄기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
   </div>
 </div>
 
-<div class="gauge" id="gauge">
-  <div class="row"><span id="gstage">평온</span><b>번뇌 <span id="gval">0</span></b></div>
-  <div class="track"><div class="fill" id="gfill"></div><div class="tick" style="left:30%"></div><div class="tick" style="left:70%"></div></div>
-  <div class="marks"><i style="left:15%">평온</i><i style="left:50%">동요</i><i style="left:85%">번뇌</i></div>
+<div class="state" id="state">
+  <div class="word" id="gstage">평온</div>
+  <div class="sub"><em id="ghan">平穩</em><span>번뇌 <b id="gval">0</b></span><span>알림 <b id="cnt">0</b></span></div>
 </div>
 
-<div class="readcap" id="readcap">다시,&nbsp; 사유 중</div>
+<div class="meter" id="gauge">
+  <div class="rail"></div><div class="fill" id="gfill"></div>
+  <i class="tk" style="bottom:30%"></i><i class="tk" style="bottom:70%"></i>
+  <div class="dot"></div>
+  <span class="lab top">번뇌</span><span class="lab bot">평온</span>
+</div>
+
+<div class="readcap" id="readcap">다시, 사유 중</div>
 <div class="narr" id="narr"></div>
 <div class="toast" id="toast"></div>
 
 <div class="bottom">
   <div class="chips" id="chips"></div>
-  <form id="f" autocomplete="off">
-    <input id="t" maxlength="30" placeholder="잡념을 보내 보세요" enterkeyhint="send">
-    <button class="send" type="submit">보내기</button>
+  <form id="f" class="dock" autocomplete="off">
+    <input id="t" maxlength="30" placeholder="떠오르는 잡념을 보내 보세요" enterkeyhint="send">
+    <button class="send" type="submit" aria-label="보내기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
   </form>
 </div>
 
 <div class="flash" id="flash"></div>
 <div class="gate" id="gate">
-  <svg id="introSvg" viewBox="0 0 390 780" preserveAspectRatio="xMidYMid meet"></svg>
-  <div class="course">TouchDesigner · Vibe Coding</div>
+  <div class="course">TOUCHDESIGNER · VIBE CODING</div>
   <button class="skip" id="skip">건너뛰기</button>
-  <div class="loading"><i id="load"></i></div>
+  <div class="loader"><span>LOADING</span><div class="bar"><i id="load"></i></div></div>
+  <div class="hold" id="hold">
+    <div class="ring"><svg viewBox="0 0 120 120"><circle class="bgc" cx="60" cy="60" r="54"/><circle class="fgc" id="ring" cx="60" cy="60" r="54"/></svg><span>꾹</span></div>
+    <p id="holdT">화면을 꾹 눌러, 잡념을 가라앉혀 주세요</p>
+  </div>
   <div class="sheet">
+    <p class="kicker">반가사유상 × 휴대폰 알림</p>
     <h1>반가사유<b>99+</b></h1>
     <p class="lead">천사백 년의 고요에 휴대폰 알림이 쏟아진다면.</p>
     <ol>
-      <li>떠오르는 잡념을 보낸다</li>
-      <li>잡념이 쌓이면 보살이 무너진다 · 모두의 화면이 함께</li>
-      <li>6초 동안 모두 멈추면 미소가 돌아온다</li>
+      <li><span>01</span>떠오르는 잡념을 보낸다</li>
+      <li><span>02</span>잡념이 쌓이면 보살이 무너진다. 모두의 화면이 함께.</li>
+      <li class="key"><span>03</span>6초 동안 모두 멈추면, 미소가 돌아온다</li>
     </ol>
     <div class="act">
       <button class="go" id="enter">소리와 함께 들어가기</button>
@@ -175,7 +221,7 @@ const PRESETS = ['과제 마감 10분 전','읽씹 당함','내일 1교시','통
                  '팀플 단톡 폭주','알바 대타 구함','아직 아무것도 안 함','부모님 부재중 3통'];
 const HEADS = ['메시지 · 지금','알림 · 방금','단톡방 · 지금','DM · 1분 전','캘린더 · 지금','메일 · 방금','은행 · 지금'];
 const BAD = ['시발','씨발','ㅅㅂ','ㅆㅂ','시바','씨바','병신','ㅂㅅ','좆','존나','ㅈㄴ','개새','새끼','미친놈','미친년','꺼져','닥쳐','지랄','ㅈㄹ','엿먹','fuck','shit','bitch'];
-const STAGES = [['평온','#c7c2b8'],['동요','#c9a24a'],['번뇌 폭발','#e8312a'],['다시, 사유 중','#e6cf98']];
+const STAGES = [['평온','#f3eee6','平穩'],['동요','#d4ae5c','動搖'],['번뇌','#ff3b2f','煩惱'],['사유','#ecd9a8','思惟']];
 
 // ---------------- 상태 (TD 의 core 와 같은 규칙) ----------------
 const S = { stress:0, shown:0, count:0, idle:99, recover:0, burst:0, armed:true, rot:0, t:0, readcap:0, drag:0, recStart:0, knock:0, pulse:0, lvl:-1, sighed:false, smiled:false };
@@ -192,6 +238,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true })
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setClearColor(0x000000, 0);
 const scene = new THREE.Scene();
+const uiScene = new THREE.Scene();   // 알림 카드와 배지는 후처리 없이 또렷하게
 const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 50);
 const BASE_CAM = new THREE.Vector3(0, 0.1, 6.2);
 camera.position.copy(BASE_CAM);
@@ -301,18 +348,20 @@ for (let i = 0; i < CARD_N; i++) {
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0 });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(640/168*0.22, 0.22), mat);
-  mesh.visible = false; scene.add(mesh);
+  mesh.visible = false; uiScene.add(mesh);
   CARDS.push({ cv, tex, mat, mesh, on:false, born:0, life:0, ang:0, r:1, y:0, w:0.2, a:0, sc:0, dx:0, dy:0 });
 }
 function drawCard(c, head, text) {
   const g = c.cv.getContext('2d'); g.clearRect(0, 0, 640, 168);
-  roundRect(g, 4, 4, 632, 160, 30); g.fillStyle = 'rgba(14,12,10,0.94)'; g.fill();
-  g.strokeStyle = 'rgba(255,255,255,0.14)'; g.lineWidth = 2; g.stroke();
-  g.fillStyle = '#e8312a'; g.beginPath(); g.arc(50, 56, 13, 0, Math.PI*2); g.fill();
-  g.font = '500 25px "Pretendard Variable", Pretendard, -apple-system, sans-serif'; g.fillStyle = 'rgba(241,235,224,0.6)';
-  g.fillText(head, 78, 65);
-  g.font = '700 44px "Pretendard Variable", Pretendard, -apple-system, sans-serif'; g.fillStyle = '#f1ebe0';
-  g.fillText(text.length > 18 ? text.slice(0, 18) + '…' : text, 36, 128);
+  roundRect(g, 4, 4, 632, 160, 36); g.fillStyle = 'rgba(16,13,11,0.86)'; g.fill();
+  g.strokeStyle = 'rgba(212,174,92,0.5)'; g.lineWidth = 2; g.stroke();
+  g.fillStyle = '#ff3b2f'; g.beginPath(); g.arc(50, 57, 10, 0, Math.PI*2); g.fill();
+  try { g.letterSpacing = '2px'; } catch (e) {}
+  g.font = '600 23px "Pretendard Variable", Pretendard, -apple-system, sans-serif'; g.fillStyle = 'rgba(236,217,168,0.75)';
+  g.fillText(head, 74, 65);
+  try { g.letterSpacing = '0px'; } catch (e) {}
+  g.font = '700 46px "Pretendard Variable", Pretendard, -apple-system, sans-serif'; g.fillStyle = '#f3eee6';
+  g.fillText(text.length > 18 ? text.slice(0, 18) + '…' : text, 36, 130);
   c.tex.needsUpdate = true;
 }
 // 머리 위 배지
@@ -320,7 +369,7 @@ function makeBadge() {
   const cv = document.createElement('canvas'); cv.width = cv.height = 256;
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthWrite: false, transparent: true }));
-  sp.scale.setScalar(0); scene.add(sp);
+  sp.scale.setScalar(0); uiScene.add(sp);
   return { cv, tex, sp, s: 0, last: '' };
 }
 const BADGES = [makeBadge(), makeBadge()];
@@ -345,34 +394,62 @@ const post = new ShaderPass({
   float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
     return mix(mix(h2(i),h2(i+vec2(1,0)),f.x), mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x), f.y); }
   vec4 tx(vec2 uv){ return texture2D(tDiffuse, clamp(uv, 0.0, 1.0)); }
+  // 평온 = 번지는 빛 / 동요 = 금빛 망점 / 번뇌 = 붉은 망점 + 글리치
   void main(){
-    vec2 uv = vUv; float t=uA.x, ag=uA.y, ch=uA.z, bu=uA.w, rec=uB.x;
+    vec2 uv = vUv; float t=uA.x, ag=uA.y, ch=uA.z, bu=uA.w, rec=uB.x, pu=uB.y;
     float asp = uRes.x/uRes.y; vec2 p = (uv-0.5)*vec2(asp,1.0);
     vec2 w = vec2(vn(uv*4.0+vec2(t*0.7,0.0)), vn(uv*4.0+vec2(0.0,t*0.9)+7.0)) - 0.5;
-    uv += w*(0.003*ag + 0.012*ch + 0.05*bu);
+    uv += w*(0.002*ag + 0.010*ch + 0.05*bu);
     float g = clamp(ch*0.4+bu, 0.0, 1.5);
     float ts = floor(t*mix(6.0,18.0,ch)); float band = floor(uv.y*mix(16.0,50.0,h1(ts)));
-    uv.x += step(1.0-0.35*g, h1(band*1.7+ts))*(h1(band+ts*3.1)-0.5)*0.10*g;
-    float sh = 0.0012 + 0.004*ag + 0.010*ch + 0.035*bu;
+    uv.x += step(1.0-0.3*g, h1(band*1.7+ts))*(h1(band+ts*3.1)-0.5)*0.08*g;
+    float sh = 0.001 + 0.003*ag + 0.008*ch + 0.03*bu;
     vec2 dir = normalize(p+1e-4)*sh;
     vec4 cR = tx(uv+dir), cG = tx(uv), cB = tx(uv-dir);
     vec4 fg = vec4(cR.r, cG.g, cB.b, max(cG.a, max(cR.a, cB.a)));
-    float r = length(p);
-    vec3 bgWarm = mix(vec3(0.075,0.05,0.03), vec3(0.008,0.006,0.005), smoothstep(0.0,0.95,r));
-    vec3 bgCold = mix(vec3(0.03,0.045,0.07), vec3(0.004,0.006,0.01), smoothstep(0.0,0.95,r));
-    vec3 bgRed = mix(vec3(0.16,0.02,0.02)*(0.6+0.4*sin(t*6.0)), vec3(0.01,0.0,0.0), smoothstep(0.0,1.0,r));
-    vec3 bg = mix(mix(bgWarm, bgCold, ag*0.7), bgRed, ch);
-    bg += vec3(1.0,0.85,0.6)*smoothstep(0.985,1.0,vn(uv*vec2(asp,1.0)*60.0+vec2(0.0,-t*0.6)))*(1.0-ch)*0.25;
-    vec3 col = fg.rgb + bg*(1.0-fg.a);
-    col *= 1.0 - (0.04*ag + 0.18*ch)*(0.5+0.5*sin(vUv.y*uRes.y*1.5 + t*30.0));
-    col += (h2(vUv*913.0+t)-0.5)*(0.02+0.06*ch+0.1*bu);
+
+    // 배경: 숨 쉬는 빛무리
+    vec2 q = p - vec2(0.0, 0.03);
+    float n = vn(q*2.6 + vec2(t*0.12, -t*0.09));
+    float r = length(q*vec2(1.0, 0.78));
+    float aura = exp(-pow(r/(0.40 + 0.08*n + 0.025*sin(t*0.7)), 2.0)*1.5);
+    vec3 cWarm = vec3(0.46,0.29,0.10), cCold = vec3(0.17,0.17,0.19), cRed = vec3(0.62,0.05,0.03)*(0.75+0.25*sin(t*6.0));
+    vec3 ac = mix(mix(cWarm, cCold, ag*0.8), cRed, ch);
+    vec3 bg = vec3(0.011,0.009,0.008) + ac*aura*(0.5 - 0.12*ag + 0.3*ch + 0.25*pu);
+
+    // 빛 번짐
+    vec3 glow = vec3(0.0); float rad = 0.03 + 0.008*sin(t*0.6);
+    for (int i = 0; i < 12; i++) {
+      float a = float(i)*0.5236 + t*0.05; vec2 o = vec2(cos(a), sin(a))*rad*vec2(1.0/asp, 1.0);
+      glow += tx(uv+o).rgb + tx(uv+o*2.3).rgb*0.7;
+    }
+    glow /= 20.4;
+
+    // 망점
+    float H = clamp(smoothstep(0.08, 0.6, ag)*0.9 + ch, 0.0, 1.0);
+    float cell = mix(5.0, 8.0, ag) + 1.5*ch;
+    float ca = 0.5236, cs = cos(ca), sn = sin(ca);
+    vec2 px = vUv*uRes; vec2 pr = vec2(cs*px.x - sn*px.y, sn*px.x + cs*px.y);
+    vec2 cc = (floor(pr/cell)+0.5)*cell;
+    vec2 cw = vec2(cs*cc.x + sn*cc.y, -sn*cc.x + cs*cc.y);
+    vec4 cv = tx(cw/uRes + (uv - vUv));
+    float l = clamp(dot(cv.rgb, vec3(0.299,0.587,0.114))*mix(1.7, 1.25, ch), 0.0, 1.0);
+    float d = length(pr-cc)/cell;
+    float rr = sqrt(l)*0.66;
+    float dm = (1.0 - smoothstep(rr-0.09, rr+0.09, d)) * step(0.02, cv.a);
+    vec3 dotCol = mix(vec3(0.96,0.76,0.40), vec3(0.92,0.17,0.11), ch);
+    vec3 ht = dotCol*dm*(0.65 + 0.7*l);
+
+    vec3 smooth_ = fg.rgb + bg*(1.0-fg.a) + glow*vec3(1.0,0.82,0.55)*(0.55 + 0.4*pu);
+    vec3 dotted = ht + bg*(1.0-dm*0.9) + glow*vec3(1.0,0.5,0.3)*0.18*ch;
+    vec3 col = mix(smooth_, dotted, H);
+
+    col *= 1.0 - (0.12*ch)*(0.5+0.5*sin(vUv.y*uRes.y*1.5 + t*30.0));
     float flash = step(0.85, h1(floor(t*2.0)))*ch*0.2 + smoothstep(0.85,1.0,bu)*0.5;
     col = mix(col, vec3(1.0)-col.gbr, clamp(flash,0.0,1.0)*0.6);
-    float lum = dot(col, vec3(0.299,0.587,0.114));
-    col = mix(col, vec3(lum*1.4, lum*0.35, lum*0.3), ch*0.35);
-    col += vec3(0.9,0.7,0.35)*0.18*sin(3.14159*rec)*smoothstep(rec*1.4-0.4, rec*1.4, 1.0-vUv.y);
-    col += vec3(1.0,0.78,0.42)*0.10*uB.y*(1.0-smoothstep(0.2,1.2,r));   // 목탁 칠 때 은은한 금빛
-    col *= 1.0 - smoothstep(0.55,1.15,r)*0.65;
+    col += vec3(0.9,0.7,0.35)*0.16*sin(3.14159*rec)*smoothstep(rec*1.4-0.4, rec*1.4, 1.0-vUv.y);
+    col *= 1.0 - smoothstep(0.5,1.15,length(p))*0.7;
+    col += (h2(vUv*uRes + fract(t*7.0)*91.0)-0.5)*(0.05 + 0.05*ch + 0.1*bu);
     gl_FragColor = vec4(col, 1.0);
   }`
 });
@@ -441,7 +518,7 @@ const sndBtn = document.getElementById('snd');
 sndBtn.onclick = () => {
   soundOn = !soundOn;
   if (soundOn) unlockAudio(); else if (silentEl) silentEl.pause();
-  sndBtn.textContent = soundOn ? '♪' : '×';
+  sndBtn.classList.toggle('off', !soundOn);
 };
 
 // ---------------- 메시지 ----------------
@@ -451,7 +528,7 @@ function clean(text) {
   return BAD.some(w => low.includes(w)) ? null : text;
 }
 function push(text) {
-  S.count++; S.idle = 0; const introCard = S.intro;
+  S.count++; S.idle = 0; const introCard = false;
   if (S.recover > 0) { S.recover = 0; narrate('목탁 소리가 끊긴다.', { force: true }); }
   const before = S.stress;
   S.stress = Math.min(100, S.stress + ADD);
@@ -468,14 +545,22 @@ function push(text) {
     S.burst = 1.8; S.armed = false; play('burst', 1); narrate('번뇌 폭발 — 알림 99+', { force: true, hot: true, hold: 3200 });
     for (const k of CARDS) if (k.on) { k.dx = Math.cos(k.ang)*(1.5+Math.random()*1.5); k.dy = -1+Math.random()*2.5; }
   }
+  return c;
 }
 // 모두의 잡념을 실시간으로 받음 (내 것도 여기로 돌아옴)
+// 최근 10분 동안 잡념을 보낸 사람 수 (함께 사유 중)
+const SEEN = new Map(), liveT = document.getElementById('liveT'); let liveLast = 0;
+function liveTick() {
+  const now = Date.now(); if (now - liveLast < 1000) return; liveLast = now;
+  let n = 0; for (const [k, ts] of SEEN) { if (now - ts > 600000) SEEN.delete(k); else n++; }
+  liveT.textContent = n > 1 ? n + '명이 함께 사유 중' : '지금 사유 중';
+}
 function listen() {
   const es = new EventSource('https://ntfy.sh/' + TOPIC + '/sse');
   es.onmessage = e => {
     try {
       const ev = JSON.parse(e.data); if (ev.event !== 'message') return;
-      const j = JSON.parse(ev.message); if (j.hb) return;
+      const j = JSON.parse(ev.message); if (j.hb) return; if (j.c) SEEN.set(String(j.c).slice(0, 16), Date.now());
       const t = clean(j.text || ''); if (t && !S.intro) push(t);
     } catch (err) {}
   };
@@ -541,14 +626,15 @@ addEventListener('pointerup', () => { dragX = null; });
 canvas.addEventListener('pointermove', e => { if (dragX === null) return; S.drag += (e.clientX - dragX) * 0.4; dragX = e.clientX; });
 
 // ---------------- 매 프레임 ----------------
-const gfill = document.getElementById('gfill'), gval = document.getElementById('gval'), gauge = document.getElementById('gauge'), gstage = document.getElementById('gstage');
+const gfill = document.getElementById('gfill'), gval = document.getElementById('gval'), gauge = document.getElementById('gauge'), gstage = document.getElementById('gstage'), ghan = document.getElementById('ghan');
 const pill = document.getElementById('pill'), cntEl = document.getElementById('cnt'), readcap = document.getElementById('readcap');
 let lastT = performance.now(), lastStage = -1;
 function tick(now) {
   requestAnimationFrame(tick);
   const dt = Math.min((now - lastT) / 1000, 0.1); lastT = now;
   S.t += dt; S.idle += dt; const t = S.t;
-  if (S.recover > 0) {
+  if (S.intro) introStep(dt);
+  else if (S.recover > 0) {
     S.recover -= dt;
     const e = RECOVER_TIME - S.recover;
     // 목탁: 칠 때마다 번뇌가 한 계단씩 내려가고, 알림이 몇 개씩 꺼짐
@@ -586,9 +672,10 @@ function tick(now) {
 
   // 상태 표시
   const st = stageOf(S.stress);
-  if (st !== lastStage) { lastStage = st; gstage.textContent = STAGES[st][0]; gstage.style.color = STAGES[st][1]; }
+  if (st !== lastStage) { lastStage = st; gstage.textContent = STAGES[st][0]; gstage.style.color = STAGES[st][1]; ghan.textContent = STAGES[st][2];
+    gstage.animate && gstage.animate([{ opacity: 0, transform: 'translateY(10px)', filter: 'blur(6px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 600, easing: 'ease-out' }); }
   cntEl.textContent = S.count > 99 ? '99+' : S.count; cntEl.classList.toggle('zero', S.count === 0);
-  gfill.style.width = v.toFixed(1) + '%'; gval.textContent = Math.round(S.stress);
+  gauge.style.setProperty('--v', v.toFixed(1)); gval.textContent = Math.round(S.stress); liveTick();
   gauge.classList.toggle('hot', S.stress >= 70 && !rec);
   readcap.style.opacity = S.readcap > 0 && S.readcap < 2.4 ? 1 : 0;
 
@@ -604,8 +691,8 @@ function tick(now) {
     F.mat.userData.u.uD.value.set(sm(70 + 6*lag, 100, v), sm(30 + 6*lag, 70, v), t, burst);
     // 배지
     const B = BADGES[i];
-    const show = S.count > 0 && (v > 25 || S.burst > 0) && !rec && !S.intro ? 1 : 0;
-    B.s += (show * lerp(0.30, 0.45, chaos) * (1 + 1.4 * burst) - B.s) * Math.min(1, dt * 6);
+    const show = S.count > 0 && (v > 25 || S.burst > 0) && !rec && !(S.intro && IN.phase === 'sheet') ? 1 : 0;
+    B.s += (show * lerp(0.24, 0.32, chaos) * (1 + 0.45 * burst) - B.s) * Math.min(1, dt * 6);
     B.sp.scale.setScalar(B.s); B.sp.visible = B.s > 0.01;
     B.sp.position.set(F.grp.position.x, F.baseY + 1.2, F.z - 0.2);
     drawBadge(B, S.count > 99 ? '99+' : String(S.count));
@@ -613,7 +700,7 @@ function tick(now) {
 
   // 카메라
   camera.position.set(BASE_CAM.x + sh*0.5*Math.sin(t*51), BASE_CAM.y + sh*0.4*Math.cos(t*47), BASE_CAM.z);
-  camera.fov = 36 - 3*agit + 5*burst; camera.updateProjectionMatrix(); camera.lookAt(0, 0.05, 0);
+  camera.fov = 36 - 3*agit + 5*burst; camera.updateProjectionMatrix(); S.cam = (S.cam || 0) + (((S.intro && IN.reveal) ? 0.95 : 0) - (S.cam || 0)) * Math.min(1, dt * 2.2); camera.lookAt(0, 0.05 - S.cam, 0);
 
   // 조명: 금빛 → 차갑게 → 붉게
   const warm = [1.0, 0.80, 0.52], cold = [0.55, 0.70, 1.0], red = [1.0, 0.22, 0.16];
@@ -666,221 +753,74 @@ function tick(now) {
   post.uniforms.uA.value.set(t, agit, chaos, burst);
   post.uniforms.uB.value.set(rec ? 1 - sm(0, 1, S.recover / RECOVER_TIME) : 0, S.pulse, 0, 0);
   composer.render();
+  renderer.autoClear = false; renderer.clearDepth(); renderer.render(uiScene, camera); renderer.autoClear = true;
 }
 
 // ---------------- 시작 ----------------
 const gate = document.getElementById('gate'), enterBtn = document.getElementById('enter');
-// ---------------- 인트로: 각자의 잡념 → 과열 → 버럭 → 다시, 사유 중 (카메라 연출) ----------------
+// ---------------- 인트로: 쏟아지는 알림 → 꾹 눌러 가라앉히기 → 입장 ----------------
 S.intro = true;
-const INK = '#f1ebe0', GD = '#c9a24a', RD = '#e8312a', BG = '#070605';
-const svgNS = 'http://www.w3.org/2000/svg', flashEl = document.getElementById('flash');
-const isvg = document.getElementById('introSvg');
-const L = (w = 1.8, c = INK) => `fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
-const F = (c = INK) => `fill="${c}"`;
-// 사람: 몸 + 눈(뜬/감은) + 놀람 표시 + 스트레스 아이콘 + 한숨
-const person = (id, x, y, s, body, eye, head, extra) => `<g id="${id}" transform="translate(${x} ${y}) scale(${s})"><g class="jump">${body}
-  <g class="eo">${eye[0]}</g><g class="ec" opacity="0">${eye[1]}</g>
-  <text class="ex" x="${head[0]}" y="${head[1] - 16}" fill="${GD}" font-size="20" font-weight="800" text-anchor="middle" opacity="0">!</text>
-  <g class="stress">${extra}</g>
-  <text class="sigh" x="${head[0] + 12}" y="${head[1] - 8}" fill="${GD}" font-size="9" opacity="0">후—</text></g></g>`;
-isvg.innerHTML = `
-<g id="world">
- <g id="ripples"></g>
- <path ${L(1, 'rgba(201,162,74,.35)')} d="M-200 780 L600 780"/>
- <g id="bodhi" transform="translate(195 380)"><g id="bb">
-  <ellipse cx="0" cy="78" rx="54" ry="9" ${L(2)}/>
-  <path ${L(2)} d="M14 70 Q16 84 38 84 Q44 80 36 76 M-40 74 Q-48 60 -36 52 Q-20 64 0 56 Q20 64 36 52 Q48 60 40 74"/>
-  <path ${F()} d="M-26 -14 Q-64 -4 -62 22 L-52 70 Q0 82 52 70 L60 22 Q62 -4 26 -14 Z"/>
-  <path ${L(1.5, BG)} d="M-40 30 Q-34 50 -38 68 M-14 34 Q-10 54 -14 74 M14 34 Q18 54 14 74 M40 30 Q44 50 40 68"/>
-  <path ${F()} stroke="${BG}" stroke-width="2" stroke-linejoin="round" d="M-62 0 Q-24 -14 30 -12 Q46 -10 44 -1 Q20 6 -56 14 Q-70 10 -62 0 Z"/>
-  <path ${L(1.5, BG)} d="M40 -6 l5 -2 M40 -2 l5 0"/>
-  <path ${L(2)} d="M-10 -92 Q-30 -88 -30 -66 Q-28 -40 -24 -14 M10 -92 Q30 -88 30 -66 Q28 -40 24 -14"/>
-  <path ${F(GD)} d="M-24 -86 Q0 -78 24 -86 L22 -80 Q0 -72 -22 -80 Z"/>
-  <path ${L(2)} d="M28 -80 Q42 -46 24 -16 q-6 4 -10 -2"/>
-  <path id="armA" ${L(2.4)} d="M-28 -80 Q-50 -50 -54 -14 Q-40 -64 -16 -104 l2 -9"/>
-  <g id="headG" transform="translate(0 -126) scale(0.9)">
-   <circle id="faceRed" r="36" fill="${RD}" opacity="0"/>
-   <circle r="36" ${L(2.2)}/>
-   <path ${F()} d="M-30 -18 Q-29 -42 -19 -50 Q-13 -38 0 -38 Q13 -38 19 -50 Q29 -42 30 -18 Q15 -26 0 -26 Q-15 -26 -30 -18 Z"/>
-   <path ${L(2)} d="M-38 2 q-6 4 0 10 M38 2 q6 4 0 10"/>
-   <path id="eyeL" ${L(2)} d="M-17 5 Q-11 10 -5 5"/><path id="eyeR" ${L(2)} d="M5 5 Q11 10 17 5"/>
-   <path id="browL" ${L(2)} d="M-19 -8 L-5 -3" opacity="0"/><path id="browR" ${L(2)} d="M19 -8 L5 -3" opacity="0"/>
-   <path id="mouth" ${L(2)} d="M-8 20 Q0 26 8 20"/>
-   <circle cx="-22" cy="16" r="5" fill="${RD}" opacity=".3"/><circle cx="22" cy="16" r="5" fill="${RD}" opacity=".3"/>
-   <g id="steam" opacity="0"><path ${L(2, RD)} d="M-22 -58 q-6 -7 0 -14 q6 -7 0 -14 M0 -62 q-6 -7 0 -14 q6 -7 0 -14 M22 -58 q-6 -7 0 -14 q6 -7 0 -14"/></g>
-  </g>
- </g>
- <g id="bang" opacity="0"><text x="58" y="-150" fill="${RD}" font-size="34" font-weight="900">!!</text><path ${L(2.4, RD)} d="M-70 -200 l-14 -14 M-80 -168 l-20 -4 M70 -196 l14 -14 M84 -120 l18 -2"/></g>
- </g>
- ${person('pA', 70, 590, 1, `
-  <path ${L(1.6)} d="M-22 -38 L6 -38 M-20 -38 L-22 0 M4 -38 L6 0 M-22 -38 L-27 -80 M14 -56 L74 -56 M68 -56 L68 0"/>
-  <path ${F(GD)} d="M-14 -50 L20 -48 L22 -40 L22 -2 L13 -2 L13 -38 L-14 -36 Z"/>
-  <ellipse cx="22" cy="-1" rx="7" ry="3" ${F()}/>
-  <path ${F()} d="M-16 -50 Q-24 -82 -4 -97 Q8 -101 15 -92 Q10 -70 12 -50 Z"/>
-  <path ${L(1.8)} d="M6 -86 Q18 -78 22 -70 L34 -61"/>
-  <path ${L(3)} d="M26 -59 L54 -59 M52 -59 L62 -84"/>
-  <circle cx="16" cy="-107" r="9" ${L(1.8)}/>
-  <path ${F()} d="M6 -110 Q8 -122 19 -119 Q28 -115 26 -105 Q19 -112 11 -104 Q8 -107 6 -110 Z"/>`,
-  [`<circle cx="21" cy="-106" r="1.5" ${F()}/>`, `<path ${L(1.3)} d="M19 -106 q2 2 4 0"/>`], [16, -122],
-  `<path ${F(GD)} d="M30 -118 q4 6 0 9 q-4 -3 0 -9 Z"/><path ${L(1.2, GD)} d="M-4 -118 l5 4 M-8 -108 l6 1"/>`)}
- ${person('pB', 300, 590, 1, `
-  <path ${L(1.8)} d="M-4 -62 L-7 -2 M4 -62 L9 -2"/>
-  <ellipse cx="-8" cy="-1" rx="6" ry="3" ${F()}/><ellipse cx="11" cy="-1" rx="6" ry="3" ${F()}/>
-  <path ${F()} d="M-14 -128 Q-19 -100 -17 -58 L17 -58 Q19 -100 14 -128 Q0 -134 -14 -128 Z"/>
-  <path ${L(1.2, BG)} d="M0 -126 L0 -60 M-8 -96 L-3 -96"/>
-  <path ${F(GD)} d="M-9 -131 Q0 -127 9 -131 L9 -124 Q0 -120 -9 -124 Z M4 -124 L10 -104 L5 -104 Z"/>
-  <path ${L(1.8)} d="M-12 -122 Q-22 -100 -18 -86"/><path ${L(1.6)} d="M-24 -88 L-13 -88 L-15 -76 L-22 -76 Z"/>
-  <path ${L(1.8)} d="M12 -122 Q24 -110 16 -134"/>
-  <rect class="phone" x="10" y="-146" width="7" height="11" rx="1.5" ${L(1.4)} transform="rotate(-15 13 -140)"/>
-  <g transform="rotate(14 0 -142)"><circle cx="0" cy="-143" r="9" ${L(1.8)}/>
-  <path ${F()} d="M-10 -142 Q-11 -155 0 -155 Q11 -155 10 -142 L10 -135 Q6 -147 0 -147 Q-6 -147 -10 -135 Z"/></g>`,
-  [`<circle cx="5" cy="-140" r="1.5" ${F()}/>`, `<path ${L(1.3)} d="M3 -140 q2 2 4 0"/>`], [0, -158],
-  `<path ${L(1.2, GD)} d="M-14 -170 q6 -8 14 -2 q6 -8 14 0 q8 0 4 8 M-10 -166 l6 3 l-2 -6 l6 4"/>`)}
- ${person('pC', 108, 742, 1, `
-  <path ${L(1, 'rgba(201,162,74,.5)')} d="M-72 2 L74 2"/>
-  <path ${F()} d="M-64 -2 Q-68 -16 -55 -19 Q-46 -19 -44 -11 Q-52 -13 -58 -2 Z"/>
-  <circle cx="-52" cy="-9" r="9" ${L(1.8)}/>
-  <path ${F()} d="M-43 -15 L-6 -16 L-4 0 L-43 0 Z"/>
-  <path ${F(GD)} d="M-6 -16 L20 -36 L27 -29 L4 0 L-4 0 Z"/>
-  <path ${L(1.8)} d="M23 -33 L42 -4 M42 -4 L50 -4"/>
-  <path ${L(1.8)} d="M-36 -12 L-44 -34 L-50 -38 M-30 -12 L-36 -34 L-46 -40"/>
-  <rect class="phone" x="-58" y="-46" width="12" height="7" rx="1.5" ${L(1.4)}/>`,
-  [`<circle cx="-49" cy="-12" r="1.5" ${F()}/>`, `<path ${L(1.3)} d="M-51 -12 q2 2 4 0"/>`], [-52, -26],
-  `<text x="-36" y="-56" fill="${GD}" font-size="11" font-weight="700">z</text><text x="-27" y="-64" fill="${GD}" font-size="9" font-weight="700">z</text>`)}
- ${person('pD', 286, 742, 1, `
-  <path ${F(GD)} d="M-12 -2 Q-16 -40 0 -54 Q14 -58 22 -48 Q30 -30 26 -2 Z"/>
-  <path ${F()} d="M12 -10 Q18 -44 34 -42 Q44 -40 42 -4 L34 -4 Q34 -30 28 -30 Q22 -24 20 -6 Z"/>
-  <ellipse cx="44" cy="-2" rx="7" ry="3" ${F()}/>
-  <path ${L(1.8)} d="M8 -46 Q24 -40 36 -34"/>
-  <rect class="phone" x="30" y="-46" width="7" height="11" rx="1.5" ${L(1.4)} transform="rotate(20 33 -40)"/>
-  <g transform="rotate(24 8 -64)"><circle cx="8" cy="-64" r="9" ${L(1.8)}/>
-  <path ${F()} d="M-3 -62 Q-4 -76 8 -76 Q20 -76 19 -62 L20 -48 Q14 -58 8 -58 Q2 -58 -4 -48 Z"/></g>`,
-  [`<circle cx="14" cy="-60" r="1.5" ${F()}/>`, `<path ${L(1.3)} d="M12 -60 q2 2 4 0"/>`], [8, -82],
-  `<path ${L(1.2, GD)} d="M-12 -100 q-2 -10 10 -10 q4 -8 14 -4 q10 -2 10 8 q6 4 0 8 Z M-4 -86 l-2 6 M6 -86 l-2 6 M16 -86 l-2 6"/>`)}
-</g>
-<text id="cap" x="195" y="752" text-anchor="middle" fill="${GD}" font-size="15" font-weight="600" opacity="0"></text>`;
-const $ = id => document.getElementById(id);
-const PEOPLE = [
-  { g: $('pA'), from: [70 + 58, 590 - 84], head: [86, 483] },
-  { g: $('pB'), from: [300 + 14, 590 - 146], head: [300, 446] },
-  { g: $('pC'), from: [108 - 52, 742 - 46], head: [56, 730] },
-  { g: $('pD'), from: [286 + 33, 742 - 46], head: [292, 676] }];
-// 보내기: 처음엔 한 명씩 클로즈업, 그다음 모두가 동시에
-const SENDS = [[0, '과제 마감 10분 전', 0.55], [1, '교수님 메일 도착', 1.75], [2, '카톡 99+', 2.95], [3, '통장 잔고 0원', 4.1],
-  [0, '팀플 단톡 폭주', 5.0], [1, '읽씹 당함', 5.25], [2, '내일 1교시', 5.5], [3, '부모님 부재중 3통', 5.75],
-  [1, '알바 대타 구함', 6.2], [0, '아직 아무것도 안 함', 6.45], [3, '월세 내는 날', 6.7], [2, '단톡 300+', 6.95]].map(([p, text, t], k) => ({ p, text, t, k }));
-const BOOM = 7.7, CALM = 9.5, REVEAL = 11.4;
-// 카메라 키프레임: [시간, x, y, 줌]
-const CAM = [[0, 86, 540, 2.5], [0.95, 92, 530, 2.6], [1.3, 300, 500, 2.5], [2.15, 302, 492, 2.6], [2.5, 104, 706, 2.3], [3.35, 110, 702, 2.35],
-  [3.7, 300, 690, 2.4], [4.5, 296, 686, 2.45], [5.3, 195, 470, 1.0], [5.9, 195, 440, 1.02], [7.6, 195, 282, 1.9],
-  [7.82, 195, 400, 0.92], [9.3, 195, 410, 1.0], [10.9, 195, 330, 1.3], [11.6, 195, 400, 1.25], [99, 195, 400, 1.25]];
-const CAPS = [[0.1, '모두 각자의 잡념이 있다'], [4.6, '그 잡념을, 보살에게 보낸다'], [6.15, '보살이 과열된다'], [7.65, ''], [8.4, '깜짝 놀라, 모두 휴대폰을 내려놓는다'], [10.0, '다시, 사유 중'], [REVEAL - 0.2, '']];
-const smooth = x => x * x * x * (x * (6 * x - 15) + 10);
-function camAt(t) {
-  let i = 0; while (i < CAM.length - 2 && t > CAM[i + 1][0]) i++;
-  const a = CAM[i], b = CAM[i + 1], u = smooth(Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0]))));
-  return [a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u, Math.exp(Math.log(a[3]) + (Math.log(b[3]) - Math.log(a[3])) * u)];
+const flashEl = document.getElementById('flash'), holdEl = document.getElementById('hold');
+const ringEl = document.getElementById('ring'), holdT = document.getElementById('holdT');
+const RING = 2 * Math.PI * 54;
+const SEQ = ['과제 마감 10분 전', '카톡 99+', '교수님 메일 도착', '통장 잔고 0원', '읽씹 당함', '팀플 단톡 폭주', '부모님 부재중 3통', '알바 대타 구함', '내일 1교시'];
+const IN = { phase: 'load', hold: false, t: 0, sent: 0, next: 0, peak: 100, reveal: false };
+function revealGate() {
+  if (IN.reveal) return; IN.reveal = true; IN.phase = 'sheet';
+  holdEl.classList.remove('on'); gate.classList.add('show'); document.body.classList.add('sheet');
 }
-function mkBubble(text) {
-  const g = document.createElementNS(svgNS, 'g'), w = text.length * 10.5 + 30;
-  g.innerHTML = `<rect x="${-w/2}" y="-12" width="${w}" height="24" rx="12" fill="#100d0a" stroke="${GD}" stroke-width="1.2"/>
-    <circle cx="${-w/2 + 12}" cy="0" r="3.2" fill="${RD}"/><text x="${-w/2 + 21}" y="4.2" fill="${INK}" font-size="11" font-weight="600">${text}</text>`;
-  $('world').appendChild(g); return g;
-}
-const easeOut = x => 1 - Math.pow(1 - x, 3);
-const IN = { t0: performance.now(), reveal: false, done: false, cap: '', capA: 0 };
-function revealGate() { if (!IN.reveal) { IN.reveal = true; gate.classList.add('show'); } }
-function finishIntro() { IN.t0 = performance.now() - (CALM + 1.2) * 1000; }
 function calmDown() { S.stress = 0; S.count = 0; S.burst = 0; S.armed = true; S.lvl = -1; S.idle = 0; }
 function clearCards() { for (const c of CARDS) { c.on = false; c.mesh.visible = false; c.a = 0; c.stack = null; } }
-const ripples = [];
-function introFrame(now) {
-  if (IN.done) return; requestAnimationFrame(introFrame);
-  const t = (now - IN.t0) / 1000;
-  // 자막
-  let cap = ''; for (const [ct, s] of CAPS) if (t >= ct) cap = s;
-  if (cap !== IN.cap) { IN.cap = cap; $('cap').textContent = cap; IN.capA = 0; }
-  IN.capA = Math.min(1, IN.capA + 0.05); $('cap').setAttribute('opacity', IN.capA);
-  $('cap').setAttribute('fill', t > 6.1 && t < BOOM ? RD : GD);
-  // 보내기
-  let landed = 0;
-  SENDS.forEach(s => {
-    if (t < s.t) return;
-    if (!s.g) s.g = mkBubble(s.text);
-    const fly = s.k < 4 ? 1.1 : 0.75;              // 클로즈업 때는 잠깐 떠올랐다가 위로
-    const hold = s.k < 4 ? 0.35 : 0;
-    const [x0, y0] = PEOPLE[s.p].from, pop = Math.min(1, (t - s.t) / 0.25);
-    const u = Math.max(0, Math.min(1, (t - s.t - hold) / fly)), e = easeOut(u);
-    const x1 = 195 + (s.k % 2 ? 7 : -7), y1 = 236 - s.k * 15;
-    const px = (x0 < 195 ? -1 : 1) * 22 * easeOut(pop);
-    let x = x0 + px + (x1 - x0 - px) * e, y = y0 - 58 * easeOut(pop) + (y1 - (y0 - 58)) * e - Math.sin(u * Math.PI) * 70;
-    let r = (1 - e) * 14 * (x0 < 195 ? -1 : 1) + (s.k % 2 ? 4 : -4), sc = 0.6 + 0.4 * easeOut(pop);
-    if (u >= 1) landed++;
-    if (t > BOOM) { const b = t - BOOM, dir = (s.k % 2 ? 1 : -1) * (1 + (s.k % 5) * 0.3); x += dir * b * 280; y += -b * 320 + b * b * 900; r += dir * b * 320; }
-    s.g.setAttribute('transform', `translate(${x} ${y}) rotate(${r}) scale(${sc})`);
-    s.g.setAttribute('opacity', t > BOOM ? Math.max(0, 1 - (t - BOOM) * 1.2) : Math.min(1, (t - s.t) * 6));
-    const j = PEOPLE[s.p].g.querySelector('.jump'), d = t - s.t;   // 보낼 때 몸을 살짝 튕김
-    if (d < 0.3) j.setAttribute('transform', `translate(0 ${-4 * Math.sin(d / 0.3 * Math.PI)})`);
-  });
-  // 보살의 열
-  const heat = t < BOOM ? landed / SENDS.length : t < CALM ? 1 : Math.max(0, 1 - (t - CALM) / 1.3);
-  const angry = t >= BOOM - 0.1 && t < CALM;
-  $('faceRed').setAttribute('opacity', heat * 0.78);
-  $('steam').setAttribute('opacity', Math.max(0, heat * 1.6 - 0.6) * (0.6 + 0.4 * Math.sin(t * 12)));
-  $('steam').setAttribute('transform', `translate(0 ${-((t * 30) % 10)})`);
-  const shake = heat > 0.5 && !angry ? (heat - 0.5) * 7 * Math.sin(t * 52) : 0;
-  const lean = angry ? 3 : heat * -9;
-  const grow = angry ? 1.06 + 0.14 * Math.max(0, 1 - (t - BOOM) * 1.6) : 1;
-  $('bb').setAttribute('transform', `translate(${shake} 0) rotate(${lean}) scale(${grow})`);
-  $('mouth').setAttribute('d', angry ? 'M-12 16 Q0 4 12 16 Q0 34 -12 16 Z' : heat > 0.55 ? `M-9 24 Q0 ${17 - heat * 2} 9 24` : `M-8 20 Q0 ${26 - heat * 10} 8 20`);
-  $('mouth').setAttribute('fill', angry ? RD : 'none');
-  $('eyeL').setAttribute('d', angry ? 'M-18 2 L-6 7' : heat > 0.3 ? 'M-17 6 L-5 6' : 'M-17 5 Q-11 10 -5 5');
-  $('eyeR').setAttribute('d', angry ? 'M18 2 L6 7' : heat > 0.3 ? 'M5 6 L17 6' : 'M5 5 Q11 10 17 5');
-  const bo = Math.max(0, (heat - 0.35) * 2); $('browL').setAttribute('opacity', bo); $('browR').setAttribute('opacity', bo);
-  $('armA').setAttribute('d', angry ? 'M-28 -80 Q-56 -100 -60 -138 M-60 -138 l-6 -5 m6 5 l3 -8 m-3 8 l-8 1' : 'M-28 -80 Q-50 -50 -54 -14 Q-40 -64 -16 -104 l2 -9');
-  $('bang').setAttribute('opacity', angry && (t - BOOM) < 1.3 ? 1 : 0);
-  if (t >= BOOM && !IN.boomed) { IN.boomed = true; flashEl.classList.remove('on'); void flashEl.offsetWidth; flashEl.classList.add('on'); navigator.vibrate && navigator.vibrate([40, 30, 90]); }
-  // 사람들: 깜짝 → 진정
-  PEOPLE.forEach((P, i) => {
-    const g = P.g, j = g.querySelector('.jump'), since = t - (BOOM + 0.1 + i * 0.06);
-    if (since > 0 && since < 0.55) j.setAttribute('transform', `translate(0 ${-18 * Math.sin(since / 0.55 * Math.PI)})`);
-    g.querySelector('.ex').setAttribute('opacity', since > 0 && t < CALM ? 1 : 0);
-    const calm = t > CALM - 0.4 + i * 0.15;
-    g.querySelector('.eo').setAttribute('opacity', calm ? 0 : 1); g.querySelector('.ec').setAttribute('opacity', calm ? 1 : 0);
-    g.querySelector('.stress').setAttribute('opacity', since > 0 ? 0 : 1);
-    g.querySelector('.sigh').setAttribute('opacity', calm && t < REVEAL ? Math.min(1, (t - CALM) * 2) : 0);
-    const ph = g.querySelector('.phone'); if (ph) ph.setAttribute('opacity', since > 0.1 ? Math.max(0.12, 1 - (since - 0.1) * 3) : 1);
-  });
-  // 목탁: 똑 · 똑 · 똑
-  [0, 0.55, 1.1].forEach((d, k) => { const kt = CALM + d; if (t >= kt && !ripples[k]) {
-    const c = document.createElementNS(svgNS, 'circle'); c.setAttribute('cx', 195); c.setAttribute('cy', 300); c.setAttribute('fill', 'none'); c.setAttribute('stroke', GD); c.setAttribute('stroke-width', 1.4);
-    $('ripples').appendChild(c);
-    const tx = document.createElementNS(svgNS, 'text'); tx.textContent = '똑.'; tx.setAttribute('x', 248 + k * 24); tx.setAttribute('y', 196 - k * 8); tx.setAttribute('fill', GD); tx.setAttribute('font-size', 16); tx.setAttribute('font-family', 'Song Myung, serif');
-    $('ripples').appendChild(tx); ripples[k] = { c, tx, t: kt }; } });
-  ripples.forEach(r => { if (!r) return; const a = t - r.t; r.c.setAttribute('r', 40 + a * 160); r.c.setAttribute('opacity', Math.max(0, 1 - a / 1.3)); r.tx.setAttribute('opacity', Math.max(0, 1 - Math.max(0, a - 0.8) / 1.2)); });
-  // 카메라
-  let [cx, cy, z] = camAt(t);
-  const boomShake = t > BOOM && t < BOOM + 0.9 ? (BOOM + 0.9 - t) * 14 : 0, heatShake = t < BOOM ? Math.max(0, heat - 0.55) * 5 : 0;
-  const sh = boomShake + heatShake;
-  cx += sh * Math.sin(t * 61) / z; cy += sh * Math.cos(t * 47) / z;
-  const rot = t > BOOM && t < BOOM + 0.6 ? Math.sin(t * 40) * (BOOM + 0.6 - t) * 4 : 0;
-  $('world').setAttribute('transform', `translate(195 390) rotate(${rot}) scale(${z}) translate(${-cx} ${-cy})`);
-  if (t >= REVEAL) revealGate();
-  const le = easeOut(Math.max(0, Math.min(1, (t - REVEAL + 0.3) / 0.9)));
-  PEOPLE.forEach(P => P.g.setAttribute('opacity', 1 - le));
+function finishHold() {
+  IN.phase = 'calm'; IN.hold = false; holdEl.classList.remove('on', 'pressing');
+  S.stress = 0; S.burst = 0; S.pulse = 1;
+  for (const c of CARDS) if (c.on) { c.life = Math.min(c.life, S.t - c.born); c.dy += 0.8; }
+  navigator.vibrate && navigator.vibrate(30);
+  setTimeout(revealGate, 1100);
 }
-requestAnimationFrame(introFrame);
-document.getElementById('skip').onclick = finishIntro;
-ready.then(() => { enterBtn.classList.add('ready'); }).catch(() => { document.querySelector('.gate .lead').textContent = '불러오기에 실패했어요. 새로고침해 주세요.'; revealGate(); });
+function introStep(dt) {
+  IN.t += dt; S.idle = 0;
+  if (IN.phase === 'storm') {
+    if (IN.sent < SEQ.length && IN.t >= IN.next) {
+      const c = push(SEQ[IN.sent++]); c.life = 99;
+      IN.next = IN.t + Math.max(0.16, 0.42 - IN.sent * 0.03);
+      if (S.burst > 1.7) { flashEl.classList.remove('on'); void flashEl.offsetWidth; flashEl.classList.add('on'); }
+    }
+    if (IN.sent >= SEQ.length && IN.t > IN.next + 0.9) { IN.phase = 'hold'; IN.peak = Math.max(S.stress, 40); holdEl.classList.add('on'); }
+  } else if (IN.phase === 'hold') {
+    S.stress = IN.hold ? Math.max(0, S.stress - dt * 34) : Math.min(IN.peak, S.stress + dt * 5);
+    const p = 1 - S.stress / IN.peak;
+    ringEl.style.strokeDashoffset = (RING * (1 - p)).toFixed(1);
+    holdT.textContent = !IN.hold ? '화면을 꾹 눌러, 잡념을 가라앉혀 주세요' : p > 0.6 ? '거의 다 왔어요. 조금만 더' : '좋아요. 그대로, 숨을 고르세요';
+    const on = CARDS.filter(c => c.on && c.life > 50).sort((a, b) => a.born - b.born);
+    const keep = Math.ceil(SEQ.length * (1 - p));
+    on.slice(0, Math.max(0, on.length - keep)).forEach(c => { c.life = S.t - c.born; c.dy += 0.5; });
+    if (S.stress <= 1.5) finishHold();
+  }
+}
+const holdOn = e => {
+  if (IN.phase !== 'hold' || (e.target && e.target.closest && e.target.closest('.skip'))) return;
+  IN.hold = true; holdEl.classList.add('pressing'); navigator.vibrate && navigator.vibrate(12);
+};
+const holdOff = () => { IN.hold = false; holdEl.classList.remove('pressing'); };
+addEventListener('pointerdown', holdOn); addEventListener('pointerup', holdOff); addEventListener('pointercancel', holdOff);
+addEventListener('keydown', e => { if (e.code === 'Space') holdOn(e); }); addEventListener('keyup', e => { if (e.code === 'Space') holdOff(); });
+addEventListener('contextmenu', e => { if (S.intro) e.preventDefault(); });
+document.getElementById('skip').onclick = () => { if (IN.reveal) return; holdOff(); S.stress = 0; S.burst = 0; clearCards(); revealGate(); };
+ready.then(() => {
+  document.body.classList.add('loaded'); enterBtn.classList.add('ready');
+  if (IN.phase === 'load') { IN.phase = 'storm'; IN.next = IN.t + 0.8; }
+}).catch(() => { document.body.classList.add('loaded'); document.querySelector('.gate .lead').textContent = '불러오기에 실패했어요. 새로고침해 주세요.'; revealGate(); });
 function enter(withSound) {
   if (withSound) { unlockAudio(); soundOn = true; }      // 기다리기 전에 바로 (휴대폰 규칙)
-  sndBtn.textContent = soundOn ? '♪' : '×';
+  sndBtn.classList.toggle('off', !soundOn);
   clearCards(); calmDown();
   ready.then(() => {
-    S.intro = false; document.body.classList.remove('intro');
-    gate.style.opacity = 0; setTimeout(() => { IN.done = true; gate.remove(); }, 800);
+    S.intro = false; IN.phase = 'done'; document.body.classList.remove('intro', 'sheet');
+    gate.style.opacity = 0; setTimeout(() => gate.remove(), 800);
   });
 }
+window.__in = IN;
 enterBtn.onclick = () => enter(true);
 document.getElementById('enterQuiet').onclick = () => enter(false);
 listen();
